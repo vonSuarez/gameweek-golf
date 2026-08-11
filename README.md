@@ -1,135 +1,140 @@
-# Umferðaleikurinn *(vinnuheiti — nafn og lén óákveðið)*
+# Gameweek Golf *(working title — name and domain undecided)*
 
-Fantasy fyrir ensku úrvalsdeildina þar sem **hver umferð er sitt eigið mót**.
+Fantasy football for the Premier League where **every gameweek is its own tournament**.
 
-Sama leikmannaval, sömu verð og sama stigakerfi og í FPL. Munurinn er hvað
-flyst áfram: þú skorar kannski 74 stig og vinnur vikuna, en 74 fylgja þér ekki.
-Það eina sem fer í töfluna er sætisstigið — í 10 manna deild fær sigurvegarinn
-10 stig og síðasta sætið 1. Frjáls skipti fyrir hverja umferð, engin refsing.
+Same player pool, same prices, same scoring you already know from FPL. The
+difference is what carries forward. You might score 74 and win the week, but
+the 74 goes nowhere. The only thing that reaches the table is a placement
+point — in a ten-manager league the winner takes 10 and last place takes 1.
+Transfers are free and unlimited between rounds.
 
-Þannig kostar hræðileg vika þig 9 stig í stað 60, og fókusinn er á að vinna
-vikuna frekar en að klára níu mánaða langhlaup.
+A disaster week costs you nine points instead of sixty, and the thing worth
+chasing is winning this Saturday rather than surviving a nine-month grind.
 
-**Úr hermuninni** (`node test/simulate.js`): í 10 manna deild yfir 38 umferðir
-vinnur **8 af 10 stjórum að minnsta kosti eina viku**, og bilið frá efsta til
-neðsta sætis er 83 stig í stað 438 í venjulegu FPL-stigasafni.
+**From the simulation** (`node test/simulate.js`): over 38 rounds in a
+ten-manager league, **8 of 10 managers win at least one week**, and the gap
+from first to last is 83 points instead of the 438 you get from raw FPL totals.
 
 ---
 
-## Uppsetning
+## Setup
 
 ```bash
 npm install
 psql "$DATABASE_URL" -f schema.sql
 ```
 
-Umhverfisbreytur (Vercel → Settings → Environment Variables):
+Environment variables (Vercel → Settings → Environment Variables):
 
-| Breyta | Til hvers |
+| Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | Neon Postgres tengistrengur |
-| `SYNC_SECRET`  | Verndar `/api/sync` og `/api/settle` |
+| `DATABASE_URL` | Neon Postgres connection string |
+| `SYNC_SECRET`  | Guards `/api/sync` and `/api/settle` |
 
-Fyrsta samstilling:
+First sync:
 
 ```bash
-curl "https://<lén>/api/sync?secret=$SYNC_SECRET"
+curl "https://<domain>/api/sync?secret=$SYNC_SECRET"
 ```
 
-## Endapunktar
+## Endpoints
 
-| Slóð | Hlutverk |
+| Route | Does |
 |---|---|
-| `GET /api/sync?secret=` | Sækir félög, leikmenn, verð og umferðir úr FPL |
-| `GET /api/sync?secret=&live=1` | Sækir lifandi stig yfirstandandi umferðar |
-| `GET /api/settle?secret=` | Gerir upp allar kláraðar umferðir |
-| `GET /api/settle?secret=&gw=3&provisional=1` | Bráðabirgðastaða í miðri umferð |
-| `POST /api/session` | `register` / `create` / `join` / `me` |
-| `GET /api/players` | Leikmannapotturinn með verðum |
-| `GET/POST /api/team` | Sækja og vista lið umferðarinnar |
-| `GET /api/league?id=` | Stigatafla, skorkort og sigurvegarar vikunnar |
+| `GET /api/sync?secret=` | Mirrors clubs, players, prices and gameweeks from FPL |
+| `GET /api/sync?secret=&live=1` | Pulls live points for the current gameweek |
+| `GET /api/settle?secret=` | Settles every finished round |
+| `GET /api/settle?secret=&gw=3&provisional=1` | Provisional table mid-round |
+| `POST /api/session` | `register` / `create` / `join` / `settings` / `me` |
+| `GET /api/players` | The player pool with prices |
+| `GET/POST /api/team` | Load and save the squad for a round |
+| `GET /api/league?id=` | Season table, scorecard and weekly winners |
+| `GET/POST /api/ledger?id=` | The pot; POST is admin-only settlement |
 
-Cron er stillt í `vercel.json`: samstilling kl. 04 og uppgjör kl. 06 daglega.
-Á leikdögum er gott að keyra `?live=1` á 5 mínútna fresti — annaðhvort með
-fleiri cron-færslum eða utanaðkomandi ping.
+Cron lives in `vercel.json`: sync at 04:00, settle at 06:00. On matchdays it is
+worth hitting `?live=1` every five minutes, either with extra cron entries or an
+external pinger.
 
-## Reglurnar eins og þær eru útfærðar
+## Rules as implemented
 
-- 15 manna hópur: 2 markverðir, 5 varnarmenn, 5 miðjumenn, 3 sóknarmenn
-- 100.0m budget, hámark 3 leikmenn frá sama félagi
-- 11 í byrjunarliði, fyrirliði tvöfaldar, varafyrirliði tekur við ef fyrirliði spilar ekki
-- Sjálfvirkar skiptingar af bekknum, í röð, án þess að brjóta leikkerfið
-- Frjáls skipti milli umferða, engin refsistig
-- **Gleymi einhver að stilla lið færist síðasta lið sjálfkrafa yfir.** Enginn fær núll
-  fyrir að gleyma — sá sem fær núll kemur ekki aftur
-- Jafntefli í umferð leysast á fyrirliðastigum, síðan bekkjarstigum, síðan
-  hver vistaði á undan. Það er alltaf einn sigurvegari vikunnar
-- Valfrjálst: `leagues.drop_worst` lætur verstu N umferðirnar falla út
-  (12 = bestu 26 af 38)
+- 15-player squad: 2 GK, 5 DEF, 5 MID, 3 FWD
+- 100.0m budget, maximum 3 players from one club
+- 11 starters, captain doubles, vice takes over if the captain doesn't play
+- Auto-subs off the bench in order, never breaking the formation
+- Free transfers between rounds, no point deductions
+- **If someone forgets to set a team, last week's team carries over.** Nobody
+  gets a zero for forgetting — a manager who gets a zero for forgetting does
+  not come back
+- Round ties break on captain points, then bench points, then who saved first.
+  There is always exactly one winner of the week
+- Optional: `leagues.drop_worst` ignores the worst N rounds (12 = best 26 of 38)
 
-## Deildarstillingar (stjórnandi velur við stofnun)
+## League settings (admin picks at creation)
 
-| Stilling | Valkostir |
+| Setting | Options |
 |---|---|
-| `scoring` | `flat` (10…1, allir skora — sjálfgefið), `top5` (5-4-3-2-1), `f1` (25-18-15…) |
-| `drop_worst` | 0, 6 eða 12 verstu umferðir falla út |
+| `scoring` | `flat` (10…1, everyone scores — default), `top5` (5-4-3-2-1), `f1` (25-18-15…) |
+| `drop_worst` | 0, 6 or 12 worst rounds dropped |
 | `currency` | GBP, USD, EUR, ISK |
-| `stake_unit` | Frjáls eining í stað gjaldmiðils — „bjór", „kaffi", „heiðursstig" |
-| `buy_in` | Þátttökugjald á stjóra |
-| `penalty` | Sekt á þann sem verður síðastur í umferð |
+| `stake_unit` | A free-text unit instead of currency — "pint", "coffee", "honour point" |
+| `buy_in` | Season buy-in per manager |
+| `penalty` | Charged to whoever finishes last in a round |
 
-### Potturinn
+### The pot
 
-`ledger`-taflan geymir hverja hreyfingu: þátttökugjöld, sektir, greiðslur og
-leiðréttingar. Sektin er skrifuð sjálfkrafa í uppgjöri (`settle.js`) og aldrei
-í bráðabirgðastöðu — síðasta sætið breytist alla helgina. Einstakt index tryggir
-eina sekt á stjóra á umferð, sama hversu oft uppgjörið er endurkeyrt.
+The `ledger` table holds one row per movement: buy-ins, penalties, payments and
+adjustments. The penalty is written during settlement (`settle.js`) and never on
+a provisional table — last place changes all weekend. A unique index guarantees
+one penalty per manager per round however many times settlement runs.
 
-**Appið hreyfir enga peninga.** Þetta er skuldabók sem stjórnandi merkir við
-handvirkt. Það er meðvituð ákvörðun, ekki ókláraður eiginleiki — sjá lagalega
-kaflann.
+**Nothing here moves money.** It is a shared tab that the admin marks off by
+hand. That is a deliberate decision, not an unfinished feature — see the legal
+section.
 
-### Hvernig stigakerfin haga sér
+### How the scoring presets behave
 
-`node test/compare-scoring.js` keyrir 200 tímabil á hverju kerfi:
+`node test/compare-scoring.js` runs 200 seasons under each:
 
 ```
-preset  blankar vikur   tímabil með      bil efsta        4. sæti nær enn
-        á stjóra í      nánast engu      að neðsta        1. sæti með 8
-        neðri helmingi  skoruðu                           umferðir eftir
+preset  blank weeks   seasons with     leader-to-last   4th can still
+        per bottom-   almost nothing   spread           catch 1st with
+        half manager  scored                            8 rounds left
 --------------------------------------------------------------------------
-flat            0.0             0              139              97%
-top5           24.4             4               81              70%
-f1              0.0             0              334              14%
+flat           0.0               0              139              97%
+top5          24.4               4               81              70%
+f1             0.0               0              334              14%
 ```
 
-Með `top5` sér stjóri í neðri helmingi núll við nafnið sitt í 24 af 38 vikum.
-Það er nákvæmlega hópurinn sem leikurinn er hannaður til að halda inni.
-Stillingin er samt í boði — þetta er deildarval, ekki okkar.
+Under `top5`, a bottom-half manager opens the app and sees a zero next to their
+name in 24 of 38 weeks. That is exactly the group the game exists to keep. The
+setting is still offered — it is a league's call, not ours.
 
-## Prófanir
+## Tests
 
 ```bash
-npm test                     # stigareglur, skiptingar, fyrirliði, sætisstig, sektir
-node test/simulate.js        # hvernig heilt tímabil lítur út
-node test/compare-scoring.js # stigakerfin þrjú borin saman
+npm test                     # scoring rules, auto-subs, captaincy, placement, penalties
+node test/simulate.js        # what a whole season looks like
+node test/compare-scoring.js # the three presets side by side
 ```
 
-## Lagalegt
+## Legal
 
-- Leikreglur og stigakerfi njóta ekki höfundaréttarverndar — óhætt að spegla FPL
-- **Peningar**: appið tekur ekki við greiðslum og heldur ekki á fé. Um leið og
-  vettvangur tekur við pottinum sjálfur er komið á svæði sem er leyfisskylt í
-  fjölda landa. Skuldabók sem notendur gera upp sín á milli er allt annar hlutur
-- Leikmannagögn eru sótt úr óskjalfestu FPL-API. Það er þolað í reynd fyrir
-  ókeypis hliðarsíður, en ef leikurinn fer að skila tekjum ætti annaðhvort að
-  setja eigin verð á leikmenn eða kaupa gögn frá Opta/Sportradar
-- **Ekkert „Premier League" eða „FPL" í léni, titli eða markaðsefni**, og engin
-  félagsmerki. Notaðu skammstafanir félaga og liti
+- Game rules and scoring systems are not protected by copyright — mirroring
+  FPL's scoring is fine
+- **Money**: the app takes no payments and holds no funds. The moment a platform
+  holds the pot itself, it is in licensed territory in a long list of countries,
+  and that applies wherever the user is. A tab that players settle between
+  themselves is a different thing entirely
+- Player data comes from FPL's undocumented API. That is tolerated in practice
+  for free companion sites, but if this starts earning revenue, either set our
+  own player prices or license data from Opta/Sportradar
+- **No "Premier League" or "FPL" in the domain, title or marketing**, and no
+  club badges. Use club abbreviations and colours
 
-## Eftir er
+## To do
 
-- Nafn og lén
-- Vikulegt uppgjörskort til að deila (Panini-stíll, eins og wintheworldcup)
-- Tilkynningar fyrir frest (push eða tölvupóstur)
-- Enskur texti — allur sýnilegur texti er í `index.html`, engin þýðingarvél enn
+- Name and domain
+- Shareable weekly result card (Panini-style)
+- Deadline notifications (push or email)
+- League settings UI for admins after creation (the API already accepts
+  `action: 'settings'`; nothing calls it yet)

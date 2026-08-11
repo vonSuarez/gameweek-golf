@@ -1,5 +1,5 @@
--- Umferðaleikurinn / working title: gameweek-golf
--- Neon Postgres schema
+-- Gameweek Golf (working title) — Neon Postgres schema
+
 
 create table if not exists managers (
   id          serial primary key,

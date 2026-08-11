@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="is">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Umferðaleikurinn</title>
-<meta name="description" content="Fantasy þar sem hver umferð byrjar upp á nýtt. Sigurvegari vikunnar fær flest stig — engin níu mánaða refsing fyrir slæman ágúst.">
+<title>Gameweek Golf</title>
+<meta name="description" content="Fantasy football where every gameweek starts level. Win the week, take the points, and a bad August costs you almost nothing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -249,15 +249,15 @@
 
 <header>
   <div class="bar">
-    <div class="brand">Umferða<span>leikurinn</span></div>
+    <div class="brand">Gameweek<span>Golf</span></div>
     <div class="spacer"></div>
     <div class="countdown" id="countdown"></div>
   </div>
   <nav id="tabs" class="hidden">
-    <button data-view="team" aria-selected="true">Liðið mitt</button>
-    <button data-view="round">Umferðin</button>
-    <button data-view="table">Deildin</button>
-    <button data-view="ledger">Potturinn</button>
+    <button data-view="team" aria-selected="true">My team</button>
+    <button data-view="round">Gameweek</button>
+    <button data-view="table">Season</button>
+    <button data-view="ledger">The pot</button>
   </nav>
 </header>
 
@@ -266,66 +266,66 @@
   <!-- ===== onboarding ===== -->
   <section id="view-start">
     <div class="hero">
-      <div class="eyebrow">Fantasy sem núllstillist</div>
-      <h1>Hver umferð er sitt eigið mót.</h1>
-      <p>Sama leikmannaval og sömu verð og þú þekkir. Frjáls skipti fyrir hverja umferð, engin refsing.
-         Sá sem skorar mest í umferðinni vinnur vikuna — og tekur bara sætisstigin með sér áfram,
-         ekki 74 stigin sín. Slæmur ágúst kostar þig nokkur stig, ekki tímabilið.</p>
+      <div class="eyebrow">Fantasy that resets</div>
+      <h1>Every gameweek is its own tournament.</h1>
+      <p>Same players, same prices you already know. A fresh squad every week, transfers cost nothing.
+         Top score wins the gameweek — and carries forward only the placement points,
+         not the 74. A bad August costs you a few points, not your season.</p>
     </div>
 
     <div class="panel stack" id="register">
-      <div><label for="mgrname">Stjóranafn</label><input id="mgrname" maxlength="30" placeholder="Vilhjálmur"></div>
-      <button class="act" id="btn-register">Halda áfram</button>
+      <div><label for="mgrname">Manager name</label><input id="mgrname" maxlength="30" placeholder="Alex"></div>
+      <button class="act" id="btn-register">Continue</button>
     </div>
 
     <div class="panel stack hidden" id="leagues">
-      <h2>Deildirnar þínar</h2>
+      <h2>Your leagues</h2>
       <div id="league-list" class="stack"></div>
       <details class="settings">
-        <summary>Stofna deild</summary>
+        <summary>Start a league</summary>
         <div class="stack" style="margin-top:14px">
-          <div><label for="newleague">Nafn deildarinnar</label><input id="newleague" placeholder="Vinnudeildin"></div>
+          <div><label for="newleague">League name</label><input id="newleague" placeholder="The office league"></div>
           <div class="row">
             <div>
-              <label for="s-scoring">Stigakerfi</label>
+              <label for="s-scoring">Points system</label>
               <select id="s-scoring">
-                <option value="flat">Allir skora — 10 niður í 1</option>
-                <option value="top5">Aðeins efstu fimm — 5-4-3-2-1</option>
-                <option value="f1">Formúlu-stíll — 25-18-15…</option>
+                <option value="flat">Everyone scores — 10 down to 1</option>
+                <option value="top5">Top five only — 5-4-3-2-1</option>
+                <option value="f1">Formula style — 25-18-15…</option>
               </select>
             </div>
             <div>
-              <label for="s-drop">Verstu umferðir falla út</label>
+              <label for="s-drop">Drop worst gameweeks</label>
               <select id="s-drop">
-                <option value="0">Engar — allar telja</option>
-                <option value="6">6 verstu</option>
-                <option value="12">12 verstu (bestu 26 af 38)</option>
+                <option value="0">None — every week counts</option>
+                <option value="6">Worst 6</option>
+                <option value="12">Worst 12 (best 26 of 38)</option>
               </select>
             </div>
           </div>
           <div class="row">
             <div>
-              <label for="s-currency">Gjaldmiðill</label>
+              <label for="s-currency">Currency</label>
               <select id="s-currency">
-                <option value="GBP">£ pund</option>
-                <option value="USD">$ dalir</option>
-                <option value="EUR">€ evrur</option>
-                <option value="ISK">kr krónur</option>
+                <option value="GBP">£ pounds</option>
+                <option value="USD">$ dollars</option>
+                <option value="EUR">€ euros</option>
+                <option value="ISK">kr króna</option>
               </select>
             </div>
-            <div><label for="s-unit">Eða eining í staðinn</label><input id="s-unit" placeholder="bjór, kaffi, heiðursstig" maxlength="20"></div>
+            <div><label for="s-unit">Or a unit instead</label><input id="s-unit" placeholder="pint, coffee, honour point" maxlength="20"></div>
           </div>
           <div class="row">
-            <div><label for="s-buyin">Þátttökugjald</label><input id="s-buyin" type="number" min="0" step="0.5" value="0"></div>
-            <div><label for="s-penalty">Sekt fyrir síðasta sæti</label><input id="s-penalty" type="number" min="0" step="0.5" value="0"></div>
+            <div><label for="s-buyin">Buy-in</label><input id="s-buyin" type="number" min="0" step="0.5" value="0"></div>
+            <div><label for="s-penalty">Last-place penalty</label><input id="s-penalty" type="number" min="0" step="0.5" value="0"></div>
           </div>
-          <p class="small muted">Potturinn er bara skuldabók. Appið hreyfir enga peninga — stjórnandi merkir handvirkt þegar greitt er.</p>
-          <button class="act" id="btn-create">Stofna deild</button>
+          <p class="small muted">The pot is a tab, not a wallet. Nothing moves money — the admin marks people off as they settle up.</p>
+          <button class="act" id="btn-create">Create league</button>
         </div>
       </details>
       <div class="row">
-        <div><label for="joincode">Ganga í deild</label><input id="joincode" placeholder="KV7Q2M" maxlength="6" style="text-transform:uppercase"></div>
-        <button class="ghost" id="btn-join" style="flex:0 0 auto">Ganga í</button>
+        <div><label for="joincode">Join a league</label><input id="joincode" placeholder="KV7Q2M" maxlength="6" style="text-transform:uppercase"></div>
+        <button class="ghost" id="btn-join" style="flex:0 0 auto">Join</button>
       </div>
     </div>
   </section>
@@ -335,11 +335,11 @@
     <div class="panel">
       <div class="budget">
         <div>
-          <div class="eyebrow">Eftir af budget</div>
+          <div class="eyebrow">Budget left</div>
           <div class="figure" id="budget-left">100.0</div>
         </div>
         <div style="flex:1">
-          <div class="small muted" id="squad-count">0 af 15 leikmönnum valdir</div>
+          <div class="small muted" id="squad-count">0 of 15 players picked</div>
           <div class="meter"><i id="budget-bar" style="width:0%"></i></div>
         </div>
       </div>
@@ -350,30 +350,30 @@
     <div class="field" id="pitch"></div>
 
     <div class="row">
-      <button class="act" id="btn-save">Vista liðið</button>
-      <button class="ghost" id="btn-copy" style="flex:0 0 auto">Afrita síðasta lið</button>
-      <button class="ghost" id="btn-autofill" style="flex:0 0 auto">Fylla sjálfkrafa</button>
-      <button class="ghost" id="btn-clear" style="flex:0 0 auto">Hreinsa</button>
+      <button class="act" id="btn-save">Save team</button>
+      <button class="ghost" id="btn-copy" style="flex:0 0 auto">Copy last week</button>
+      <button class="ghost" id="btn-autofill" style="flex:0 0 auto">Fill cheapest</button>
+      <button class="ghost" id="btn-clear" style="flex:0 0 auto">Clear</button>
     </div>
 
     <div class="panel stack">
-      <h2 id="picker-title">Veldu leikmenn</h2>
+      <h2 id="picker-title">Pick your squad</h2>
       <div class="filters">
         <select id="f-pos">
-          <option value="">Allar stöður</option>
-          <option value="1">Markverðir</option>
-          <option value="2">Varnarmenn</option>
-          <option value="3">Miðjumenn</option>
-          <option value="4">Sóknarmenn</option>
+          <option value="">All positions</option>
+          <option value="1">Goalkeepers</option>
+          <option value="2">Defenders</option>
+          <option value="3">Midfielders</option>
+          <option value="4">Forwards</option>
         </select>
-        <select id="f-club"><option value="">Öll félög</option></select>
+        <select id="f-club"><option value="">All clubs</option></select>
         <select id="f-sort">
-          <option value="cost">Dýrastir</option>
-          <option value="points">Flest stig</option>
+          <option value="cost">Most expensive</option>
+          <option value="points">Most points</option>
           <option value="form">Form</option>
-          <option value="cheap">Ódýrastir</option>
+          <option value="cheap">Cheapest</option>
         </select>
-        <input id="f-name" placeholder="Leita">
+        <input id="f-name" placeholder="Search">
       </div>
       <div class="plist" id="plist"></div>
     </div>
@@ -382,22 +382,22 @@
   <!-- ===== round ===== -->
   <section id="view-round" class="hidden stack">
     <div>
-      <div class="eyebrow" id="round-label">Umferð</div>
-      <h1 id="round-title">Staðan í umferðinni</h1>
+      <div class="eyebrow" id="round-label">Gameweek</div>
+      <h1 id="round-title">This week’s table</h1>
     </div>
-    <div class="panel"><div id="round-body" class="muted">Sæki stöðuna…</div></div>
+    <div class="panel"><div id="round-body" class="muted">Loading the week…</div></div>
   </section>
 
   <!-- ===== table ===== -->
   <section id="view-table" class="hidden stack">
     <div>
-      <div class="eyebrow" id="table-eyebrow">Deildin</div>
-      <h1 id="table-title">Stigatafla</h1>
+      <div class="eyebrow" id="table-eyebrow">League</div>
+      <h1 id="table-title">Season standings</h1>
       <p class="muted small" id="table-note"></p>
     </div>
-    <div class="panel cardscroll"><div id="table-body" class="muted">Sæki töfluna…</div></div>
+    <div class="panel cardscroll"><div id="table-body" class="muted">Loading the table…</div></div>
     <div>
-      <div class="eyebrow">Sigurvegarar vikunnar</div>
+      <div class="eyebrow">Weekly winners</div>
       <div class="honours" id="honours"></div>
     </div>
   </section>
@@ -405,11 +405,11 @@
   <!-- ===== ledger ===== -->
   <section id="view-ledger" class="hidden stack">
     <div>
-      <div class="eyebrow" id="pot-eyebrow">Potturinn</div>
-      <h1>Skuldabókin</h1>
-      <p class="muted small">Appið tekur ekki við greiðslum og hreyfir enga peninga. Þetta er sameiginlegt yfirlit sem stjórnandi deildarinnar merkir við þegar gert er upp.</p>
+      <div class="eyebrow" id="pot-eyebrow">The pot</div>
+      <h1>Who owes what</h1>
+      <p class="muted small">Nothing here takes payments or holds money. It is a shared tab, and the league admin marks people off as they settle up.</p>
     </div>
-    <div class="panel cardscroll"><div id="ledger-body" class="muted">Sæki pottinn…</div></div>
+    <div class="panel cardscroll"><div id="ledger-body" class="muted">Loading the pot…</div></div>
     <div id="ledger-history"></div>
   </section>
 
@@ -418,10 +418,10 @@
 <!-- ===== action sheet ===== -->
 <div class="sheet-bg hidden" id="sheet-bg">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <h2 id="sheet-title">Leikmaður</h2>
+    <h2 id="sheet-title">Player</h2>
     <p class="small muted" id="sheet-sub"></p>
     <div id="sheet-actions" class="stack"></div>
-    <button class="ghost" id="sheet-close" style="width:100%;margin-top:12px">Loka</button>
+    <button class="ghost" id="sheet-close" style="width:100%;margin-top:12px">Close</button>
   </div>
 </div>
 
@@ -429,8 +429,8 @@
 (() => {
   "use strict";
 
-  const POS = { 1: "MV", 2: "VM", 3: "MM", 4: "SM" };
-  const POS_LONG = { 1: "Markvörður", 2: "Varnarmaður", 3: "Miðjumaður", 4: "Sóknarmaður" };
+  const POS = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
+  const POS_LONG = { 1: "Goalkeeper", 2: "Defender", 3: "Midfielder", 4: "Forward" };
   const NEED = { 1: 2, 2: 5, 3: 5, 4: 3 };
   const BUDGET = 1000;
   const MAX_CLUB = 3;
@@ -470,7 +470,7 @@
     if (state.token) headers["x-manager-token"] = state.token;
     const res = await fetch(path, { ...opts, headers });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Eitthvað fór úrskeiðis.");
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
     return data;
   }
 
@@ -490,11 +490,11 @@
   const benched = () => state.squad.filter((p) => p.slot > 11).sort((a, b) => a.slot - b.slot);
 
   function canAdd(player) {
-    if (inSquad(player.id)) return "Þegar í liðinu";
-    if (state.squad.length >= 15) return "Liðið er fullt";
-    if (posCount(player.position) >= NEED[player.position]) return `Nóg af ${POS_LONG[player.position].toLowerCase()}um`;
-    if (clubCount(player.club_id) >= MAX_CLUB) return `Hámark ${MAX_CLUB} frá sama félagi`;
-    if (totalCost() + player.now_cost > BUDGET) return "Ekki nóg eftir af budget";
+    if (inSquad(player.id)) return "Already picked";
+    if (state.squad.length >= 15) return "Squad is full";
+    if (posCount(player.position) >= NEED[player.position]) return `You have enough ${POS_LONG[player.position].toLowerCase()}s`;
+    if (clubCount(player.club_id) >= MAX_CLUB) return `Max ${MAX_CLUB} from one club`;
+    if (totalCost() + player.now_cost > BUDGET) return "Not enough budget left";
     return null;
   }
 
@@ -581,7 +581,7 @@
         counts[meP.position]--; counts[bp.position]++;
         return counts[1] === 1 && counts[2] >= 3 && counts[3] >= 2 && counts[4] >= 1;
       });
-      if (!target) { say("#team-msg", "Ekki hægt — þá er staðan ólögleg."); return; }
+      if (!target) { say("#team-msg", "Can’t do that — it would leave an illegal formation."); return; }
       [me.slot, target.slot] = [target.slot, me.slot];
     } else {
       const target = starters().find((s) => {
@@ -592,7 +592,7 @@
         counts[sp.position]--; counts[meP.position]++;
         return counts[1] === 1 && counts[2] >= 3 && counts[3] >= 2 && counts[4] >= 1;
       });
-      if (!target) { say("#team-msg", "Ekki hægt — þá er staðan ólögleg."); return; }
+      if (!target) { say("#team-msg", "Can’t do that — it would leave an illegal formation."); return; }
       [me.slot, target.slot] = [target.slot, me.slot];
     }
 
@@ -630,17 +630,17 @@
       if (!group.length) {
         const ghost = el("div", "shirt empty");
         ghost.appendChild(el("div", "badge", POS[gi + 1]));
-        ghost.appendChild(el("span", "nm", "Vantar"));
+        ghost.appendChild(el("span", "nm", "Empty"));
         row.appendChild(ghost);
       }
       pitch.appendChild(row);
     });
 
     const bench = el("div", "bench");
-    bench.appendChild(el("span", "eyebrow", "Bekkurinn — í þessari röð"));
+    bench.appendChild(el("span", "eyebrow", "Bench — subs come on in this order"));
     const brow = el("div", "line");
     benched().forEach((p) => brow.appendChild(shirt(p, true)));
-    if (!benched().length) brow.appendChild(el("div", "muted small", "Enginn á bekknum enn"));
+    if (!benched().length) brow.appendChild(el("div", "muted small", "Nobody on the bench yet"));
     bench.appendChild(brow);
     pitch.appendChild(bench);
   }
@@ -670,13 +670,13 @@
   function openActions(pick, onBench) {
     const p = state.byId.get(pick.element);
     const acts = [
-      { label: onBench ? "Setja í byrjunarlið" : "Setja á bekk", run: () => toggleBench(pick.element) },
+      { label: onBench ? "Move to starting XI" : "Move to bench", run: () => toggleBench(pick.element) },
     ];
     if (!onBench) {
-      if (!pick.is_captain) acts.push({ label: "Gera að fyrirliða", run: () => setCaptain(pick.element, false) });
-      if (!pick.is_vice) acts.push({ label: "Gera að varafyrirliða", run: () => setCaptain(pick.element, true) });
+      if (!pick.is_captain) acts.push({ label: "Make captain", run: () => setCaptain(pick.element, false) });
+      if (!pick.is_vice) acts.push({ label: "Make vice-captain", run: () => setCaptain(pick.element, true) });
     }
-    acts.push({ label: "Taka úr liðinu", danger: true, run: () => removePlayer(pick.element) });
+    acts.push({ label: "Remove from squad", danger: true, run: () => removePlayer(pick.element) });
 
     openSheet(
       p.web_name,
@@ -717,7 +717,7 @@
     const fig = $("#budget-left");
     fig.textContent = money(left);
     fig.classList.toggle("over", left < 0);
-    $("#squad-count").textContent = `${state.squad.length} af 15 leikmönnum valdir`;
+    $("#squad-count").textContent = `${state.squad.length} of 15 players picked`;
     const bar = $("#budget-bar");
     bar.style.width = Math.min(100, (cost / BUDGET) * 100) + "%";
     bar.classList.toggle("over", left < 0);
@@ -748,21 +748,21 @@
 
     const box = $("#plist");
     box.innerHTML = "";
-    if (!list.length) { box.appendChild(el("div", "panel muted small", "Enginn leikmaður passar við þessa síu.")); return; }
+    if (!list.length) { box.appendChild(el("div", "panel muted small", "No player matches those filters.")); return; }
 
     for (const p of list) {
       const reason = canAdd(p);
       const row = el("button", "prow");
       if (reason) row.disabled = true;
-      row.title = reason || "Bæta í liðið";
+      row.title = reason || "Add to squad";
 
       const who = el("div", "who");
       who.appendChild(el("b", null, p.web_name));
       const sub = el("small", null,
-        `${POS[p.position]} · ${p.club || "?"}${p.status !== "a" ? " · " + (p.news || "óvíst") : ""}`);
+        `${POS[p.position]} · ${p.club || "?"}${p.status !== "a" ? " · " + (p.news || "doubtful") : ""}`);
       who.appendChild(sub);
       row.appendChild(who);
-      row.appendChild(el("span", "pts", p.total_points + " st"));
+      row.appendChild(el("span", "pts", p.total_points + " pts"));
       row.appendChild(el("span", "cost", money(p.now_cost)));
       row.addEventListener("click", () => addPlayer(p));
       box.appendChild(row);
@@ -774,15 +774,15 @@
     if (!state.deadline) { box.innerHTML = ""; return; }
     const ms = new Date(state.deadline) - new Date();
     if (ms <= 0) {
-      box.innerHTML = "<small>Umferð</small><b>Lokað</b>";
+      box.innerHTML = "<small>Gameweek</small><b>Locked</b>";
       return;
     }
     const h = Math.floor(ms / 3600000);
     const d = Math.floor(h / 24);
     const m = Math.floor((ms % 3600000) / 60000);
-    const txt = d >= 1 ? `${d}d ${h % 24}k` : `${h}k ${m}m`;
+    const txt = d >= 1 ? `${d}d ${h % 24}h` : `${h}h ${m}m`;
     box.className = "countdown" + (ms < 6 * 3600000 ? " urgent" : "");
-    box.innerHTML = `<small>Frestur, umferð ${state.gw ?? ""}</small><b class="mono">${txt}</b>`;
+    box.innerHTML = `<small>Deadline, GW ${state.gw ?? ""}</small><b class="mono">${txt}</b>`;
   }
 
   function render() {
@@ -811,14 +811,14 @@
     try {
       const d = await api(`/api/league?id=${state.leagueId}`);
       const last = d.gws[d.gws.length - 1];
-      $("#round-label").textContent = last ? `Umferð ${last}` : "Umferð";
-      if (!last) { body.textContent = "Engin umferð hefur verið gerð upp enn. Fyrsta uppgjörið kemur eftir fyrstu umferð."; return; }
+      $("#round-label").textContent = last ? `Gameweek ${last}` : "Gameweek";
+      if (!last) { body.textContent = "No gameweek has been settled yet. The first result lands after gameweek 1."; return; }
 
       const r = await api(`/api/league?id=${state.leagueId}&gw=${last}`);
       body.innerHTML = "";
       const t = el("table", "card");
       t.innerHTML = `<thead><tr>
-        <th class="who">Stjóri</th><th>Stig í umferð</th><th>Sæti</th><th>Sætisstig</th><th>Fyrirliði</th><th>Bekkur</th>
+        <th class="who">Manager</th><th>GW score</th><th>Pos</th><th>League pts</th><th>Captain</th><th>Bench</th>
       </tr></thead>`;
       const tb = el("tbody");
       for (const row of r.rows) {
@@ -839,7 +839,7 @@
       const w = r.rows.find((x) => x.rank === 1);
       if (w) {
         const note = el("p", "small muted");
-        note.textContent = `${w.name} vann vikuna á ${w.fpl_points} stigum. Þau stig fylgja engum áfram — bara sætisstigin.`;
+        note.textContent = `${w.name} won the week on ${w.fpl_points}. That score goes nowhere — only the league points carry forward.`;
         body.appendChild(note);
       }
 
@@ -847,7 +847,7 @@
       const bottom = r.rows[r.rows.length - 1];
       if (bottom && Number(L.penalty) > 0 && r.rows.length > 1) {
         const flag = el("p", "notice");
-        flag.textContent = `${bottom.name} varð síðastur og bætir ${stake(L.penalty, L)} í pottinn.`;
+        flag.textContent = `${bottom.name} finished last and owes ${stake(L.penalty, L)} to the pot.`;
         body.appendChild(flag);
       }
     } catch (e) {
@@ -860,19 +860,19 @@
     try {
       const d = await api(`/api/league?id=${state.leagueId}`);
       state.league = d.league;
-      $("#table-eyebrow").textContent = `${d.league.name} · kóði ${d.league.code}`;
+      $("#table-eyebrow").textContent = `${d.league.name} · code ${d.league.code}`;
       $("#table-note").textContent = d.league.drop_worst
-        ? `${d.league.members} stjórar. ${d.league.drop_worst} verstu umferðirnar falla út.`
-        : `${d.league.members} stjórar. Sigur í umferð gefur ${d.league.members} stig, síðasta sæti gefur 1.`;
+        ? `${d.league.members} managers. The worst ${d.league.drop_worst} gameweeks are dropped.`
+        : `${d.league.members} managers. Winning a week is worth ${d.league.members} points, last place is worth 1.`;
 
       body.innerHTML = "";
-      if (!d.gws.length) { body.textContent = "Taflan fyllist eftir fyrstu umferð."; return; }
+      if (!d.gws.length) { body.textContent = "The table fills up after gameweek 1."; return; }
 
       const t = el("table", "card");
       const head = el("tr");
-      head.appendChild(Object.assign(el("th", "who", "Stjóri"), {}));
-      head.appendChild(el("th", null, "Stig"));
-      head.appendChild(el("th", null, "Sigrar"));
+      head.appendChild(Object.assign(el("th", "who", "Manager"), {}));
+      head.appendChild(el("th", null, "Pts"));
+      head.appendChild(el("th", null, "Wins"));
       d.gws.forEach((g) => head.appendChild(el("th", null, String(g))));
       const thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
 
@@ -892,7 +892,7 @@
           else {
             const cls = "cell " + (r.r === 1 ? "win" : r.r <= 3 ? "podium" : "") + (kept.has(g) ? "" : " dropped");
             const s = el("span", cls.trim(), String(r.p));
-            s.title = `Umferð ${g}: ${r.s} stig, ${r.r}. sæti`;
+            s.title = `GW ${g}: ${r.s} points, finished ${r.r}`;
             cell.appendChild(s);
           }
           tr.appendChild(cell);
@@ -906,12 +906,12 @@
       hon.innerHTML = "";
       [...d.honours].reverse().forEach((h) => {
         const c = el("div", "honour");
-        c.appendChild(el("div", "gw", `Umferð ${h.gw}`));
+        c.appendChild(el("div", "gw", `Gameweek ${h.gw}`));
         c.appendChild(el("div", "nm", h.name));
-        c.appendChild(el("div", "sc", `${h.score} stig`));
+        c.appendChild(el("div", "sc", `${h.score} pts`));
         hon.appendChild(c);
       });
-      if (!d.honours.length) hon.appendChild(el("div", "honour muted small", "Enginn hefur unnið viku enn."));
+      if (!d.honours.length) hon.appendChild(el("div", "honour muted small", "Nobody has won a week yet."));
     } catch (e) {
       body.textContent = e.message;
     }
@@ -922,19 +922,19 @@
     try {
       const d = await api(`/api/ledger?id=${state.leagueId}`);
       const L = d.league;
-      $("#pot-eyebrow").textContent = `${L.name} · ${stake(L.buy_in, L)} þátttökugjald · ${stake(L.penalty, L)} sekt`;
+      $("#pot-eyebrow").textContent = `${L.name} · ${stake(L.buy_in, L)} buy-in · ${stake(L.penalty, L)} penalty`;
 
       body.innerHTML = "";
 
       if (!Number(L.buy_in) && !Number(L.penalty)) {
         body.appendChild(el("p", "muted",
-          "Engir peningar og engar sektir í þessari deild. Stjórnandi getur kveikt á því í stillingum."));
+          "No buy-in and no penalties in this league. The admin can switch them on in settings."));
         $("#ledger-history").innerHTML = "";
         return;
       }
 
       const sum = el("div", "pot-summary");
-      [["Í pottinum", d.totals.pot], ["Greitt", d.totals.collected], ["Útistandandi", d.totals.outstanding]]
+      [["In the pot", d.totals.pot], ["Paid", d.totals.collected], ["Outstanding", d.totals.outstanding]]
         .forEach(([label, v]) => {
           const c = el("div");
           c.appendChild(el("b", "mono", stake(v, L)));
@@ -945,7 +945,7 @@
 
       const t = el("table", "ledger");
       t.innerHTML = `<thead><tr>
-        <th>Stjóri</th><th>Þátttökugjald</th><th>Sektir</th><th>Alls</th><th>Greitt</th><th>Staða</th>${d.is_admin ? "<th></th>" : ""}
+        <th>Manager</th><th>Buy-in</th><th>Penalties</th><th>Owed</th><th>Paid</th><th>Balance</th>${d.is_admin ? "<th></th>" : ""}
       </tr></thead>`;
       const tb = el("tbody");
       for (const r of d.rows) {
@@ -959,10 +959,10 @@
           <td class="amt">${stake(r.penalties, L)}${Number(r.penalty_count) ? ` <span class="muted">(${r.penalty_count}×)</span>` : ""}</td>
           <td class="amt">${stake(owed, L)}</td>
           <td class="amt">${stake(r.paid, L)}</td>
-          <td class="amt ${out > 0 ? "owing" : "clear"}">${out > 0 ? stake(out, L) : "skuldlaus"}</td>`;
+          <td class="amt ${out > 0 ? "owing" : "clear"}">${out > 0 ? stake(out, L) : "settled"}</td>`;
         if (d.is_admin) {
           const cell = el("td");
-          const b = el("button", "ghost", "Skrá greiðslu");
+          const b = el("button", "ghost", "Log payment");
           b.style.padding = "5px 10px";
           b.style.fontSize = "13px";
           b.addEventListener("click", () => settle(r, L, out));
@@ -977,15 +977,15 @@
       const hist = $("#ledger-history");
       hist.innerHTML = "";
       if (d.history.length) {
-        hist.appendChild(el("div", "eyebrow", "Hreyfingar"));
+        hist.appendChild(el("div", "eyebrow", "Recent activity"));
         const ul = el("ul", "hist");
-        const KIND = { buy_in: "Þátttökugjald", penalty: "Sekt", payment: "Greiðsla", adjustment: "Leiðrétting" };
+        const KIND = { buy_in: "Buy-in", penalty: "Penalty", payment: "Payment", adjustment: "Adjustment" };
         d.history.forEach((h) => {
           const li = el("li");
-          const when = new Date(h.created_at).toLocaleDateString("is-IS");
+          const when = new Date(h.created_at).toLocaleDateString();
           li.textContent =
             `${when} · ${h.name} · ${KIND[h.kind] || h.kind}` +
-            (h.gw ? ` (umferð ${h.gw})` : "") +
+            (h.gw ? ` (GW ${h.gw})` : "") +
             ` · ${stake(Math.abs(h.amount), L)}` +
             (h.note && h.kind !== "penalty" ? ` — ${h.note}` : "");
           ul.appendChild(li);
@@ -1000,26 +1000,26 @@
   function settle(row, league, outstanding) {
     const acts = [
       {
-        label: `Merkja allt greitt — ${stake(outstanding, league)}`,
+        label: `Mark fully paid — ${stake(outstanding, league)}`,
         run: () => logPayment(row.manager_id, outstanding, "payment"),
       },
       {
-        label: "Skrá upphæð…",
+        label: "Log an amount…",
         run: () => {
-          const v = window.prompt(`Hvað greiddi ${row.name}?`, String(outstanding));
+          const v = window.prompt(`How much did ${row.name} pay?`, String(outstanding));
           if (v !== null && Number(v) > 0) logPayment(row.manager_id, Number(v), "payment");
         },
       },
       {
-        label: "Leiðrétta stöðu…",
+        label: "Adjust the balance…",
         run: () => {
-          const v = window.prompt("Upphæð til að bæta við skuldina (neikvæð tala fellir niður):", "0");
+          const v = window.prompt("Amount to add to what they owe (negative writes it off):", "0");
           if (v !== null && Number(v)) logPayment(row.manager_id, Number(v), "adjustment");
         },
       },
     ];
     if (outstanding <= 0) acts.shift();
-    openSheet(row.name, `Útistandandi: ${stake(outstanding, league)}`, acts);
+    openSheet(row.name, `Outstanding: ${stake(outstanding, league)}`, acts);
   }
 
   async function logPayment(managerId, amount, kind) {
@@ -1065,9 +1065,9 @@
     if (state.squad.length) reslot();
     $("#btn-copy").disabled = !d.carried;
     if (!d.entry && d.carried) {
-      say("#team-msg", "Þetta er liðið þitt úr síðustu umferð. Breyttu því sem þú vilt — skiptin kosta ekkert.", true);
+      say("#team-msg", "This is last week’s team. Change whatever you like — transfers are free.", true);
     }
-    if (d.locked) say("#team-msg", "Fresturinn er runninn út. Liðið þitt stendur fyrir þessa umferð.");
+    if (d.locked) say("#team-msg", "The deadline has passed. This team stands for the gameweek.");
     render();
   }
 
@@ -1084,7 +1084,7 @@
     const box = $("#league-list");
     box.innerHTML = "";
     if (!leagues.length) {
-      box.appendChild(el("p", "muted small", "Þú ert ekki í neinni deild enn. Stofnaðu deild og sendu kóðann á hópinn."));
+      box.appendChild(el("p", "muted small", "You are not in a league yet. Start one and send the code to your group."));
       return;
     }
     leagues.forEach((l) => {
@@ -1092,10 +1092,10 @@
       const info = el("div");
       info.appendChild(el("div", null, l.name));
       const meta = el("div", "small muted");
-      meta.innerHTML = `${l.members} stjórar · kóði <span class="code">${l.code}</span>`;
+      meta.innerHTML = `${l.members} managers · code <span class="code">${l.code}</span>`;
       info.appendChild(meta);
       row.appendChild(info);
-      const b = el("button", "act", "Opna");
+      const b = el("button", "act", "Open");
       b.style.flex = "0 0 auto";
       b.addEventListener("click", () => enterLeague(l.id));
       row.appendChild(b);
@@ -1132,8 +1132,8 @@
     const over = totalCost() - BUDGET;
     say("#team-msg",
       over > 0
-        ? `Liðið er komið inn en verð hafa hækkað — þú ert ${money(over)}m yfir. Skiptu einhverjum út.`
-        : "Liðið úr síðustu umferð er komið á völlinn. Breyttu því sem þú vilt.",
+        ? `Copied, but prices have moved — you are ${money(over)}m over. Swap someone out.`
+        : "Last week’s team is on the pitch. Change whatever you like.",
       over <= 0);
   });
 
@@ -1170,7 +1170,7 @@
         method: "POST",
         body: JSON.stringify({ league: state.leagueId, picks: state.squad }),
       });
-      say("#team-msg", "Liðið er vistað. Þú mátt breyta því fram að fresti — það kostar ekkert.", true);
+      say("#team-msg", "Team saved. You can keep changing it until the deadline, at no cost.", true);
     } catch (e) { say("#team-msg", e.message); }
   });
 
@@ -1184,7 +1184,7 @@
       if (!canAdd(p)) state.squad.push({ element: p.id, slot: 0 });
     }
     reslot(); render();
-    say("#team-msg", "Ódýrasta löglega liðið er komið á völlinn. Nú áttu budget til að byggja ofan á.", true);
+    say("#team-msg", "Cheapest legal squad is on the pitch. Now you have budget to build on.", true);
   });
 
   ["f-pos", "f-club", "f-sort"].forEach((id) => $("#" + id).addEventListener("change", renderList));
