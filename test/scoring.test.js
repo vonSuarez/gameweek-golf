@@ -102,3 +102,32 @@ function allPlayed(map = {}) {
 }
 
 console.log('All scoring tests passed.');
+
+// ---- scoring presets ----
+{
+  const { placementFor } = require('../api/_scoring');
+  // flat: everybody scores
+  assert.strictEqual(placementFor(1, 10, 'flat'), 10);
+  assert.strictEqual(placementFor(10, 10, 'flat'), 1);
+  // top5: sixth and below get nothing
+  assert.strictEqual(placementFor(1, 10, 'top5'), 5);
+  assert.strictEqual(placementFor(5, 10, 'top5'), 1);
+  assert.strictEqual(placementFor(6, 10, 'top5'), 0);
+  // f1
+  assert.strictEqual(placementFor(1, 10, 'f1'), 25);
+  assert.strictEqual(placementFor(10, 10, 'f1'), 1);
+  assert.strictEqual(placementFor(11, 12, 'f1'), 0);
+}
+
+// ---- last place is flagged for the penalty ----
+{
+  const rows = [
+    { manager_id: 1, fplPoints: 60, captainPoints: 8, benchPoints: 2, submitted_at: '2026-08-21T10:00:00Z' },
+    { manager_id: 2, fplPoints: 40, captainPoints: 4, benchPoints: 2, submitted_at: '2026-08-21T10:00:00Z' },
+    { manager_id: 3, fplPoints: 22, captainPoints: 2, benchPoints: 2, submitted_at: '2026-08-21T10:00:00Z' },
+  ];
+  const ranked = rankRound(rows, 'top5');
+  assert.strictEqual(ranked.filter((r) => r.isLast).length, 1, 'exactly one manager pays');
+  assert.strictEqual(ranked.find((r) => r.isLast).manager_id, 3);
+}
+console.log('Preset and penalty tests passed.');

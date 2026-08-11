@@ -71,12 +71,20 @@ module.exports = async function handler(req, res) {
 
     const playedGws = [...new Set(results.map((r) => r.gw))].sort((a, b) => a - b);
 
+    const wooden = results
+      .filter((r) => r.rank === members.length && members.length > 1)
+      .map((r) => ({ gw: r.gw, name: names.get(r.manager_id), manager_id: r.manager_id }));
+
     return ok(res, {
       league: {
         id: league.id, name: league.name, code: league.code,
         drop_worst: league.drop_worst, members: members.length,
+        scoring: league.scoring, currency: league.currency,
+        stake_unit: league.stake_unit,
+        buy_in: Number(league.buy_in), penalty: Number(league.penalty),
+        is_admin: league.owner_id === me.id,
       },
-      table, honours, gws: playedGws, me: me.id,
+      table, honours, wooden, gws: playedGws, me: me.id,
     });
   } catch (err) {
     return bad(res, err.message, 500);

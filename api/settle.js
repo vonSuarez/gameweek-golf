@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
       const lp = await sql`select element, points, minutes from live_points where gw = ${gw}`;
       for (const row of lp) live[row.element] = { points: row.points, minutes: row.minutes };
 
-      const leagues = await sql`select id from leagues`;
+      const leagues = await sql`select id, scoring, penalty from leagues`;
 
       for (const league of leagues) {
         if (!provisional) await autoRoll(league.id, gw);
@@ -59,7 +59,7 @@ module.exports = async function handler(req, res) {
           };
         });
 
-        const ranked = rankRound(scored);
+        const ranked = rankRound(scored, league.scoring);
 
         for (const r of ranked) {
           await sql`
@@ -74,7 +74,23 @@ module.exports = async function handler(req, res) {
               settled_at = now()`;
         }
 
-        report.push({ league: league.id, gw, managers: ranked.length, winner: ranked[0].manager_id });
+        // The pot only moves on a final result. A provisional table mid-round
+        // must never charge anybody — the last-place slot changes all weekend.
+        const loser = ranked.find((r) => r.isLast);
+        if (!provisional && loser && Number(league.penalty) > 0) {
+          await sql`
+            insert into ledger (league_id, manager_id, gw, kind, amount, note)
+            values (${league.id}, ${loser.manager_id}, ${gw}, 'penalty', ${league.penalty},
+                    ${'Last place in gameweek ' + gw})
+            on conflict do nothing`;
+        }
+
+        report.push({
+          league: league.id, gw,
+          managers: ranked.length,
+          winner: ranked[0].manager_id,
+          last: loser ? loser.manager_id : null,
+        });
       }
     }
 

@@ -17,15 +17,31 @@ module.exports = async function handler(req, res) {
 
     if (!me) return bad(res, 'Not signed in', 401);
 
+    if (action === 'settings') {
+      const leagueId = Number(b.league);
+      const league = (await sql`select * from leagues where id = ${leagueId}`)[0];
+      if (!league) return bad(res, 'No such league.', 404);
+      if (league.owner_id !== me.id) return bad(res, 'Only the league admin can change settings.', 403);
+
+      const s = readSettings(b, league);
+      const rows = await sql`
+        update leagues set
+          name = ${s.name}, currency = ${s.currency}, stake_unit = ${s.stakeUnit},
+          buy_in = ${s.buyIn}, penalty = ${s.penalty},
+          scoring = ${s.scoring}, drop_worst = ${s.dropWorst}
+        where id = ${leagueId} returning *`;
+      return ok(res, { league: rows[0] });
+    }
+
     if (action === 'create') {
-      const name = (b.name || '').trim() || `${me.name}'s league`;
-      const dropWorst = Math.max(0, Math.min(20, Number(b.drop_worst) || 0));
+      const s = readSettings(b, { name: `${me.name}'s league` });
       let code, rows;
       for (let i = 0; i < 6; i++) {
         code = newCode();
         rows = await sql`
-          insert into leagues (code, name, owner_id, drop_worst)
-          values (${code}, ${name}, ${me.id}, ${dropWorst})
+          insert into leagues (code, name, owner_id, drop_worst, currency, stake_unit, buy_in, penalty, scoring)
+          values (${code}, ${s.name}, ${me.id}, ${s.dropWorst}, ${s.currency},
+                  ${s.stakeUnit}, ${s.buyIn}, ${s.penalty}, ${s.scoring})
           on conflict (code) do nothing returning *`;
         if (rows.length) break;
       }
@@ -46,7 +62,8 @@ module.exports = async function handler(req, res) {
 
     // action === 'me'
     const leagues = await sql`
-      select l.*, (select count(*) from league_members m where m.league_id = l.id)::int as members
+      select l.*, (l.owner_id = ${me.id}) as is_admin,
+             (select count(*) from league_members m where m.league_id = l.id)::int as members
       from leagues l
       join league_members lm on lm.league_id = l.id
       where lm.manager_id = ${me.id}
@@ -61,3 +78,19 @@ module.exports = async function handler(req, res) {
     return bad(res, err.message, 500);
   }
 };
+
+const CURRENCIES = ['GBP', 'USD', 'EUR', 'ISK'];
+const SCORINGS = ['flat', 'top5', 'f1'];
+const money = (v) => Math.max(0, Math.min(100000, Math.round((Number(v) || 0) * 100) / 100));
+
+function readSettings(b, existing) {
+  return {
+    name: (b.name || '').trim() || existing.name,
+    currency: CURRENCIES.includes(b.currency) ? b.currency : existing.currency || 'GBP',
+    stakeUnit: (b.stake_unit || '').trim().slice(0, 20),
+    buyIn: money(b.buy_in),
+    penalty: money(b.penalty),
+    scoring: SCORINGS.includes(b.scoring) ? b.scoring : existing.scoring || 'flat',
+    dropWorst: Math.max(0, Math.min(20, Number(b.drop_worst) || 0)),
+  };
+}

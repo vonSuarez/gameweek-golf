@@ -67,16 +67,60 @@ fleiri cron-færslum eða utanaðkomandi ping.
 - Valfrjálst: `leagues.drop_worst` lætur verstu N umferðirnar falla út
   (12 = bestu 26 af 38)
 
+## Deildarstillingar (stjórnandi velur við stofnun)
+
+| Stilling | Valkostir |
+|---|---|
+| `scoring` | `flat` (10…1, allir skora — sjálfgefið), `top5` (5-4-3-2-1), `f1` (25-18-15…) |
+| `drop_worst` | 0, 6 eða 12 verstu umferðir falla út |
+| `currency` | GBP, USD, EUR, ISK |
+| `stake_unit` | Frjáls eining í stað gjaldmiðils — „bjór", „kaffi", „heiðursstig" |
+| `buy_in` | Þátttökugjald á stjóra |
+| `penalty` | Sekt á þann sem verður síðastur í umferð |
+
+### Potturinn
+
+`ledger`-taflan geymir hverja hreyfingu: þátttökugjöld, sektir, greiðslur og
+leiðréttingar. Sektin er skrifuð sjálfkrafa í uppgjöri (`settle.js`) og aldrei
+í bráðabirgðastöðu — síðasta sætið breytist alla helgina. Einstakt index tryggir
+eina sekt á stjóra á umferð, sama hversu oft uppgjörið er endurkeyrt.
+
+**Appið hreyfir enga peninga.** Þetta er skuldabók sem stjórnandi merkir við
+handvirkt. Það er meðvituð ákvörðun, ekki ókláraður eiginleiki — sjá lagalega
+kaflann.
+
+### Hvernig stigakerfin haga sér
+
+`node test/compare-scoring.js` keyrir 200 tímabil á hverju kerfi:
+
+```
+preset  blankar vikur   tímabil með      bil efsta        4. sæti nær enn
+        á stjóra í      nánast engu      að neðsta        1. sæti með 8
+        neðri helmingi  skoruðu                           umferðir eftir
+--------------------------------------------------------------------------
+flat            0.0             0              139              97%
+top5           24.4             4               81              70%
+f1              0.0             0              334              14%
+```
+
+Með `top5` sér stjóri í neðri helmingi núll við nafnið sitt í 24 af 38 vikum.
+Það er nákvæmlega hópurinn sem leikurinn er hannaður til að halda inni.
+Stillingin er samt í boði — þetta er deildarval, ekki okkar.
+
 ## Prófanir
 
 ```bash
-npm test              # stigareglur: skiptingar, fyrirliði, leikkerfi, sætisstig
-node test/simulate.js # hvernig heilt tímabil lítur út
+npm test                     # stigareglur, skiptingar, fyrirliði, sætisstig, sektir
+node test/simulate.js        # hvernig heilt tímabil lítur út
+node test/compare-scoring.js # stigakerfin þrjú borin saman
 ```
 
 ## Lagalegt
 
 - Leikreglur og stigakerfi njóta ekki höfundaréttarverndar — óhætt að spegla FPL
+- **Peningar**: appið tekur ekki við greiðslum og heldur ekki á fé. Um leið og
+  vettvangur tekur við pottinum sjálfur er komið á svæði sem er leyfisskylt í
+  fjölda landa. Skuldabók sem notendur gera upp sín á milli er allt annar hlutur
 - Leikmannagögn eru sótt úr óskjalfestu FPL-API. Það er þolað í reynd fyrir
   ókeypis hliðarsíður, en ef leikurinn fer að skila tekjum ætti annaðhvort að
   setja eigin verð á leikmenn eða kaupa gögn frá Opta/Sportradar

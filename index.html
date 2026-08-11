@@ -192,6 +192,52 @@
   .row > * { flex: 1; min-width: 140px; }
   .code { font-family: "JetBrains Mono", monospace; letter-spacing: .22em; color: var(--brass); font-weight: 700; }
 
+  /* ---------- action sheet ---------- */
+  .sheet-bg {
+    position: fixed; inset: 0; z-index: 50; background: rgba(6,18,13,.72);
+    display: flex; align-items: flex-end; justify-content: center; padding: 0;
+  }
+  .sheet {
+    background: var(--pitch-2); border: 1px solid var(--pitch-3);
+    border-radius: var(--radius) var(--radius) 0 0;
+    width: 100%; max-width: 420px; padding: 20px 18px 24px;
+    animation: rise .16s ease-out;
+  }
+  @keyframes rise { from { transform: translateY(14px); opacity: 0 } }
+  .sheet h2 { font-size: 19px; }
+  .sheet button.opt {
+    display: block; width: 100%; text-align: left;
+    background: none; border: 1px solid var(--pitch-3); color: var(--chalk);
+    border-radius: var(--radius); padding: 12px 14px; font: inherit; cursor: pointer;
+  }
+  .sheet button.opt:hover { border-color: var(--brass); }
+  .sheet button.opt.danger { color: var(--flag); }
+  @media (min-width: 560px) { .sheet-bg { align-items: center } .sheet { border-radius: var(--radius) } }
+
+  /* ---------- settings ---------- */
+  details.settings summary {
+    cursor: pointer; font-weight: 500; padding: 6px 0; list-style: none;
+  }
+  details.settings summary::before { content: "+ "; color: var(--brass); font-weight: 700; }
+  details.settings[open] summary::before { content: "− "; }
+  details.settings summary::-webkit-details-marker { display: none; }
+
+  /* ---------- ledger ---------- */
+  table.ledger { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.ledger th, table.ledger td { padding: 9px 10px; text-align: right; white-space: nowrap; }
+  table.ledger th:first-child, table.ledger td:first-child { text-align: left; }
+  table.ledger thead th { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--chalk-dim); font-weight: 500; border-bottom: 1px solid var(--pitch-3); }
+  table.ledger tbody tr + tr td { border-top: 1px solid rgba(255,255,255,.05); }
+  table.ledger td.amt { font-family: "JetBrains Mono", monospace; }
+  table.ledger td.owing { color: var(--flag); font-weight: 700; }
+  table.ledger td.clear { color: var(--chalk-dim); }
+  .pot-summary { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pot-summary div { line-height: 1.2; }
+  .pot-summary b { font-family: "JetBrains Mono", monospace; font-size: 22px; display: block; }
+  .hist { font-size: 13px; }
+  .hist li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); list-style: none; }
+  .hist ul { padding: 0; margin: 8px 0 0; }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   @media (max-width: 520px) {
     .shirt { width: 62px; }
@@ -211,6 +257,7 @@
     <button data-view="team" aria-selected="true">Liðið mitt</button>
     <button data-view="round">Umferðin</button>
     <button data-view="table">Deildin</button>
+    <button data-view="ledger">Potturinn</button>
   </nav>
 </header>
 
@@ -234,10 +281,48 @@
     <div class="panel stack hidden" id="leagues">
       <h2>Deildirnar þínar</h2>
       <div id="league-list" class="stack"></div>
-      <div class="row">
-        <div><label for="newleague">Stofna deild</label><input id="newleague" placeholder="Vinnudeildin"></div>
-        <button class="act" id="btn-create" style="flex:0 0 auto">Stofna</button>
-      </div>
+      <details class="settings">
+        <summary>Stofna deild</summary>
+        <div class="stack" style="margin-top:14px">
+          <div><label for="newleague">Nafn deildarinnar</label><input id="newleague" placeholder="Vinnudeildin"></div>
+          <div class="row">
+            <div>
+              <label for="s-scoring">Stigakerfi</label>
+              <select id="s-scoring">
+                <option value="flat">Allir skora — 10 niður í 1</option>
+                <option value="top5">Aðeins efstu fimm — 5-4-3-2-1</option>
+                <option value="f1">Formúlu-stíll — 25-18-15…</option>
+              </select>
+            </div>
+            <div>
+              <label for="s-drop">Verstu umferðir falla út</label>
+              <select id="s-drop">
+                <option value="0">Engar — allar telja</option>
+                <option value="6">6 verstu</option>
+                <option value="12">12 verstu (bestu 26 af 38)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="s-currency">Gjaldmiðill</label>
+              <select id="s-currency">
+                <option value="GBP">£ pund</option>
+                <option value="USD">$ dalir</option>
+                <option value="EUR">€ evrur</option>
+                <option value="ISK">kr krónur</option>
+              </select>
+            </div>
+            <div><label for="s-unit">Eða eining í staðinn</label><input id="s-unit" placeholder="bjór, kaffi, heiðursstig" maxlength="20"></div>
+          </div>
+          <div class="row">
+            <div><label for="s-buyin">Þátttökugjald</label><input id="s-buyin" type="number" min="0" step="0.5" value="0"></div>
+            <div><label for="s-penalty">Sekt fyrir síðasta sæti</label><input id="s-penalty" type="number" min="0" step="0.5" value="0"></div>
+          </div>
+          <p class="small muted">Potturinn er bara skuldabók. Appið hreyfir enga peninga — stjórnandi merkir handvirkt þegar greitt er.</p>
+          <button class="act" id="btn-create">Stofna deild</button>
+        </div>
+      </details>
       <div class="row">
         <div><label for="joincode">Ganga í deild</label><input id="joincode" placeholder="KV7Q2M" maxlength="6" style="text-transform:uppercase"></div>
         <button class="ghost" id="btn-join" style="flex:0 0 auto">Ganga í</button>
@@ -266,6 +351,7 @@
 
     <div class="row">
       <button class="act" id="btn-save">Vista liðið</button>
+      <button class="ghost" id="btn-copy" style="flex:0 0 auto">Afrita síðasta lið</button>
       <button class="ghost" id="btn-autofill" style="flex:0 0 auto">Fylla sjálfkrafa</button>
       <button class="ghost" id="btn-clear" style="flex:0 0 auto">Hreinsa</button>
     </div>
@@ -316,6 +402,27 @@
     </div>
   </section>
 
+  <!-- ===== ledger ===== -->
+  <section id="view-ledger" class="hidden stack">
+    <div>
+      <div class="eyebrow" id="pot-eyebrow">Potturinn</div>
+      <h1>Skuldabókin</h1>
+      <p class="muted small">Appið tekur ekki við greiðslum og hreyfir enga peninga. Þetta er sameiginlegt yfirlit sem stjórnandi deildarinnar merkir við þegar gert er upp.</p>
+    </div>
+    <div class="panel cardscroll"><div id="ledger-body" class="muted">Sæki pottinn…</div></div>
+    <div id="ledger-history"></div>
+  </section>
+
+</div>
+
+<!-- ===== action sheet ===== -->
+<div class="sheet-bg hidden" id="sheet-bg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Leikmaður</h2>
+    <p class="small muted" id="sheet-sub"></p>
+    <div id="sheet-actions" class="stack"></div>
+    <button class="ghost" id="sheet-close" style="width:100%;margin-top:12px">Loka</button>
+  </div>
 </div>
 
 <script>
@@ -339,9 +446,23 @@
     league: null,
     players: [], byId: new Map(), clubs: [],
     squad: [],            // [{ element, slot, is_captain, is_vice }]
+    carried: null,        // last gameweek's squad, for the copy button
     gw: null, deadline: null, locked: false,
     view: "team",
   };
+
+  const SYMBOLS = { GBP: "£", USD: "$", EUR: "€", ISK: "kr " };
+
+  // Money in a league can be real currency or "3 pints". Both print here.
+  function stake(amount, league) {
+    const n = Number(amount) || 0;
+    if (league && league.stake_unit) {
+      const rounded = Math.round(n * 100) / 100;
+      return `${rounded} ${league.stake_unit}${rounded === 1 ? "" : "s"}`;
+    }
+    const sym = SYMBOLS[(league && league.currency) || "GBP"];
+    return sym + n.toFixed(2).replace(/\.00$/, "");
+  }
 
   // ---------- api ----------
   async function api(path, opts = {}) {
@@ -549,22 +670,46 @@
   function openActions(pick, onBench) {
     const p = state.byId.get(pick.element);
     const acts = [
-      [onBench ? "Setja í byrjunarlið" : "Setja á bekk", () => toggleBench(pick.element)],
+      { label: onBench ? "Setja í byrjunarlið" : "Setja á bekk", run: () => toggleBench(pick.element) },
     ];
     if (!onBench) {
-      if (!pick.is_captain) acts.push(["Gera að fyrirliða", () => setCaptain(pick.element, false)]);
-      if (!pick.is_vice) acts.push(["Gera að varafyrirliða", () => setCaptain(pick.element, true)]);
+      if (!pick.is_captain) acts.push({ label: "Gera að fyrirliða", run: () => setCaptain(pick.element, false) });
+      if (!pick.is_vice) acts.push({ label: "Gera að varafyrirliða", run: () => setCaptain(pick.element, true) });
     }
-    acts.push(["Taka úr liðinu", () => removePlayer(pick.element)]);
+    acts.push({ label: "Taka úr liðinu", danger: true, run: () => removePlayer(pick.element) });
 
-    const choice = window.prompt(
-      `${p.web_name} (${POS_LONG[p.position]}, ${money(p.now_cost)}m)\n\n` +
-        acts.map((a, i) => `${i + 1}. ${a[0]}`).join("\n") +
-        "\n\nSláðu inn númer:"
+    openSheet(
+      p.web_name,
+      `${POS_LONG[p.position]} · ${p.club || "?"} · ${money(p.now_cost)}m${p.news ? " · " + p.news : ""}`,
+      acts
     );
-    const i = Number(choice) - 1;
-    if (acts[i]) acts[i][1]();
   }
+
+  let lastFocus = null;
+
+  function openSheet(title, sub, acts) {
+    lastFocus = document.activeElement;
+    $("#sheet-title").textContent = title;
+    $("#sheet-sub").textContent = sub || "";
+    const box = $("#sheet-actions");
+    box.innerHTML = "";
+    acts.forEach((a) => {
+      const b = el("button", "opt" + (a.danger ? " danger" : ""), a.label);
+      b.addEventListener("click", () => { closeSheet(); a.run(); });
+      box.appendChild(b);
+    });
+    $("#sheet-bg").classList.remove("hidden");
+    box.querySelector("button").focus();
+  }
+
+  function closeSheet() {
+    $("#sheet-bg").classList.add("hidden");
+    if (lastFocus) lastFocus.focus();
+  }
+
+  $("#sheet-close").addEventListener("click", closeSheet);
+  $("#sheet-bg").addEventListener("click", (e) => { if (e.target.id === "sheet-bg") closeSheet(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
   function renderBudget() {
     const cost = totalCost();
@@ -650,7 +795,7 @@
   // ---------- views ----------
   function show(view) {
     state.view = view;
-    for (const v of ["start", "team", "round", "table"]) {
+    for (const v of ["start", "team", "round", "table", "ledger"]) {
       $("#view-" + v).classList.toggle("hidden", v !== view);
     }
     document.querySelectorAll("#tabs button").forEach((b) => {
@@ -658,6 +803,7 @@
     });
     if (view === "round") loadRound();
     if (view === "table") loadTable();
+    if (view === "ledger") loadLedger();
   }
 
   async function loadRound() {
@@ -695,6 +841,14 @@
         const note = el("p", "small muted");
         note.textContent = `${w.name} vann vikuna á ${w.fpl_points} stigum. Þau stig fylgja engum áfram — bara sætisstigin.`;
         body.appendChild(note);
+      }
+
+      const L = d.league;
+      const bottom = r.rows[r.rows.length - 1];
+      if (bottom && Number(L.penalty) > 0 && r.rows.length > 1) {
+        const flag = el("p", "notice");
+        flag.textContent = `${bottom.name} varð síðastur og bætir ${stake(L.penalty, L)} í pottinn.`;
+        body.appendChild(flag);
       }
     } catch (e) {
       body.textContent = e.message;
@@ -763,6 +917,121 @@
     }
   }
 
+  async function loadLedger() {
+    const body = $("#ledger-body");
+    try {
+      const d = await api(`/api/ledger?id=${state.leagueId}`);
+      const L = d.league;
+      $("#pot-eyebrow").textContent = `${L.name} · ${stake(L.buy_in, L)} þátttökugjald · ${stake(L.penalty, L)} sekt`;
+
+      body.innerHTML = "";
+
+      if (!Number(L.buy_in) && !Number(L.penalty)) {
+        body.appendChild(el("p", "muted",
+          "Engir peningar og engar sektir í þessari deild. Stjórnandi getur kveikt á því í stillingum."));
+        $("#ledger-history").innerHTML = "";
+        return;
+      }
+
+      const sum = el("div", "pot-summary");
+      [["Í pottinum", d.totals.pot], ["Greitt", d.totals.collected], ["Útistandandi", d.totals.outstanding]]
+        .forEach(([label, v]) => {
+          const c = el("div");
+          c.appendChild(el("b", "mono", stake(v, L)));
+          c.appendChild(el("span", "small muted", label));
+          sum.appendChild(c);
+        });
+      body.appendChild(sum);
+
+      const t = el("table", "ledger");
+      t.innerHTML = `<thead><tr>
+        <th>Stjóri</th><th>Þátttökugjald</th><th>Sektir</th><th>Alls</th><th>Greitt</th><th>Staða</th>${d.is_admin ? "<th></th>" : ""}
+      </tr></thead>`;
+      const tb = el("tbody");
+      for (const r of d.rows) {
+        const owed = Number(r.buy_in) + Number(r.penalties) + Number(r.adjustments);
+        const out = Number(r.outstanding);
+        const tr = el("tr");
+        if (r.manager_id === d.me) tr.className = "me";
+        tr.innerHTML = `
+          <td>${escapeHtml(r.name)}</td>
+          <td class="amt">${stake(r.buy_in, L)}</td>
+          <td class="amt">${stake(r.penalties, L)}${Number(r.penalty_count) ? ` <span class="muted">(${r.penalty_count}×)</span>` : ""}</td>
+          <td class="amt">${stake(owed, L)}</td>
+          <td class="amt">${stake(r.paid, L)}</td>
+          <td class="amt ${out > 0 ? "owing" : "clear"}">${out > 0 ? stake(out, L) : "skuldlaus"}</td>`;
+        if (d.is_admin) {
+          const cell = el("td");
+          const b = el("button", "ghost", "Skrá greiðslu");
+          b.style.padding = "5px 10px";
+          b.style.fontSize = "13px";
+          b.addEventListener("click", () => settle(r, L, out));
+          cell.appendChild(b);
+          tr.appendChild(cell);
+        }
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+      body.appendChild(t);
+
+      const hist = $("#ledger-history");
+      hist.innerHTML = "";
+      if (d.history.length) {
+        hist.appendChild(el("div", "eyebrow", "Hreyfingar"));
+        const ul = el("ul", "hist");
+        const KIND = { buy_in: "Þátttökugjald", penalty: "Sekt", payment: "Greiðsla", adjustment: "Leiðrétting" };
+        d.history.forEach((h) => {
+          const li = el("li");
+          const when = new Date(h.created_at).toLocaleDateString("is-IS");
+          li.textContent =
+            `${when} · ${h.name} · ${KIND[h.kind] || h.kind}` +
+            (h.gw ? ` (umferð ${h.gw})` : "") +
+            ` · ${stake(Math.abs(h.amount), L)}` +
+            (h.note && h.kind !== "penalty" ? ` — ${h.note}` : "");
+          ul.appendChild(li);
+        });
+        hist.appendChild(ul);
+      }
+    } catch (e) {
+      body.textContent = e.message;
+    }
+  }
+
+  function settle(row, league, outstanding) {
+    const acts = [
+      {
+        label: `Merkja allt greitt — ${stake(outstanding, league)}`,
+        run: () => logPayment(row.manager_id, outstanding, "payment"),
+      },
+      {
+        label: "Skrá upphæð…",
+        run: () => {
+          const v = window.prompt(`Hvað greiddi ${row.name}?`, String(outstanding));
+          if (v !== null && Number(v) > 0) logPayment(row.manager_id, Number(v), "payment");
+        },
+      },
+      {
+        label: "Leiðrétta stöðu…",
+        run: () => {
+          const v = window.prompt("Upphæð til að bæta við skuldina (neikvæð tala fellir niður):", "0");
+          if (v !== null && Number(v)) logPayment(row.manager_id, Number(v), "adjustment");
+        },
+      },
+    ];
+    if (outstanding <= 0) acts.shift();
+    openSheet(row.name, `Útistandandi: ${stake(outstanding, league)}`, acts);
+  }
+
+  async function logPayment(managerId, amount, kind) {
+    try {
+      await api("/api/ledger", {
+        method: "POST",
+        body: JSON.stringify({ league: state.leagueId, manager_id: managerId, amount, kind }),
+      });
+      loadLedger();
+    } catch (e) { alert(e.message); }
+  }
+
   function keptRounds(row, dropWorst) {
     const entries = Object.entries(row.rounds).map(([g, r]) => ({ g: Number(g), p: r.p }));
     if (!dropWorst || entries.length <= dropWorst) return new Set(entries.map((e) => e.g));
@@ -790,9 +1059,11 @@
     state.gw = d.gw;
     state.deadline = d.deadline;
     state.locked = d.locked;
+    state.carried = d.carried || (d.entry ? { picks: d.entry.picks, gw: d.gw } : null);
     const source = d.entry ? d.entry.picks : d.carried ? d.carried.picks : [];
     state.squad = source.map((p) => ({ ...p }));
     if (state.squad.length) reslot();
+    $("#btn-copy").disabled = !d.carried;
     if (!d.entry && d.carried) {
       say("#team-msg", "Þetta er liðið þitt úr síðustu umferð. Breyttu því sem þú vilt — skiptin kosta ekkert.", true);
     }
@@ -853,10 +1124,32 @@
     } catch (e) { alert(e.message); }
   });
 
+  $("#btn-copy").addEventListener("click", () => {
+    if (!state.carried) return;
+    state.squad = state.carried.picks.map((p) => ({ ...p }));
+    reslot(); render();
+    // Prices move between rounds, so a copied squad can land over budget.
+    const over = totalCost() - BUDGET;
+    say("#team-msg",
+      over > 0
+        ? `Liðið er komið inn en verð hafa hækkað — þú ert ${money(over)}m yfir. Skiptu einhverjum út.`
+        : "Liðið úr síðustu umferð er komið á völlinn. Breyttu því sem þú vilt.",
+      over <= 0);
+  });
+
   $("#btn-create").addEventListener("click", async () => {
-    const name = $("#newleague").value.trim();
+    const payload = {
+      action: "create",
+      name: $("#newleague").value.trim(),
+      scoring: $("#s-scoring").value,
+      drop_worst: Number($("#s-drop").value),
+      currency: $("#s-currency").value,
+      stake_unit: $("#s-unit").value.trim(),
+      buy_in: Number($("#s-buyin").value),
+      penalty: Number($("#s-penalty").value),
+    };
     try {
-      const d = await api("/api/session", { method: "POST", body: JSON.stringify({ action: "create", name }) });
+      const d = await api("/api/session", { method: "POST", body: JSON.stringify(payload) });
       await refreshSession();
       enterLeague(d.league.id);
     } catch (e) { alert(e.message); }

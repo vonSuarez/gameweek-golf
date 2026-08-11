@@ -97,19 +97,38 @@ function scoreEntry(picks, live) {
 }
 
 /**
+ * How a round's ranking turns into league points. Set per league.
+ *
+ *  flat  – winner takes N, last place takes 1. Everybody scores something, so
+ *          a bad round costs you N-1 points instead of sixty. This is the
+ *          setting the game was designed around.
+ *  top5  – 5-4-3-2-1, nothing from 6th down. Tighter at the top, but in a
+ *          10-manager league half the table scores zero most weeks.
+ *  f1    – 25-18-15-12-10-8-6-4-2-1. Rewards winning hard while still paying
+ *          everyone in a 10-manager league.
+ */
+const PRESETS = {
+  top5: [5, 4, 3, 2, 1],
+  f1: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+};
+
+function placementFor(rank, n, preset = 'flat') {
+  if (preset === 'flat' || !PRESETS[preset]) return n - rank + 1;
+  return PRESETS[preset][rank - 1] || 0;
+}
+
+/**
  * Turn a round's scores into placement points.
  *
- * In a 10-manager league the winner takes 10, last place takes 1. Everybody
- * scores something — the whole point is that a bad round costs you 9 points,
- * not 60.
- *
  * Ties are broken by captain points, then bench points, then whoever submitted
- * their team first. That keeps "winner of the week" a single person.
+ * their team first. That keeps "winner of the week" a single person — and it
+ * matters even more when last place carries a penalty.
  *
  * @param {Array} rows [{ manager_id, fplPoints, captainPoints, benchPoints, submitted_at }]
- * @returns {Array} same rows with { rank, placementPoints }
+ * @param {string} preset  'flat' | 'top5' | 'f1'
+ * @returns {Array} same rows with { rank, placementPoints, isLast }
  */
-function rankRound(rows) {
+function rankRound(rows, preset = 'flat') {
   const n = rows.length;
   const ordered = [...rows].sort(
     (a, b) =>
@@ -123,7 +142,8 @@ function rankRound(rows) {
   return ordered.map((row, i) => ({
     ...row,
     rank: i + 1,
-    placementPoints: n - i,
+    placementPoints: placementFor(i + 1, n, preset),
+    isLast: i === n - 1 && n > 1,
   }));
 }
 
@@ -142,4 +162,7 @@ function seasonTotal(placements, dropWorst = 0) {
   return kept.reduce((a, b) => a + b, 0);
 }
 
-module.exports = { scoreEntry, rankRound, seasonTotal, isValidXI, countPositions, GK, DEF, MID, FWD };
+module.exports = {
+  scoreEntry, rankRound, seasonTotal, placementFor, PRESETS,
+  isValidXI, countPositions, GK, DEF, MID, FWD,
+};
