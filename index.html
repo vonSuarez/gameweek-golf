@@ -221,6 +221,16 @@
   details.settings summary::before { content: "+ "; color: var(--brass); font-weight: 700; }
   details.settings[open] summary::before { content: "− "; }
   details.settings summary::-webkit-details-marker { display: none; }
+  details.settings.sub {
+    border: 1px solid var(--pitch-3); border-radius: var(--radius); padding: 10px 13px;
+  }
+  details.settings.sub summary { font-weight: 400; color: var(--chalk-dim); }
+  details.settings.sub[open] summary { color: var(--chalk); }
+  .opt-tag {
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--brass); border: 1px solid var(--brass-dim);
+    border-radius: 2px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px;
+  }
 
   /* ---------- ledger ---------- */
   table.ledger { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -289,10 +299,11 @@
             <div>
               <label for="s-scoring">Points system</label>
               <select id="s-scoring">
-                <option value="flat">Everyone scores — 10 down to 1</option>
+                <option value="flat" selected>Everyone scores — 10 down to 1 (recommended)</option>
                 <option value="top5">Top five only — 5-4-3-2-1</option>
                 <option value="f1">Formula style — 25-18-15…</option>
               </select>
+              <p class="small muted" id="scoring-note" style="margin:6px 0 0"></p>
             </div>
             <div>
               <label for="s-drop">Drop worst gameweeks</label>
@@ -303,23 +314,32 @@
               </select>
             </div>
           </div>
-          <div class="row">
-            <div>
-              <label for="s-currency">Currency</label>
-              <select id="s-currency">
-                <option value="GBP">£ pounds</option>
-                <option value="USD">$ dollars</option>
-                <option value="EUR">€ euros</option>
-                <option value="ISK">kr króna</option>
-              </select>
+          <details class="settings sub">
+            <summary>Play for stakes <span class="opt-tag">optional</span></summary>
+            <div class="stack" style="margin-top:12px">
+              <p class="small muted">Most leagues skip this. Leave it alone and the game is just the football —
+                no pot, no penalties, and the tab never appears.</p>
+              <div class="row">
+                <div>
+                  <label for="s-currency">Currency</label>
+                  <select id="s-currency">
+                    <option value="GBP">£ pounds</option>
+                    <option value="USD">$ dollars</option>
+                    <option value="EUR">€ euros</option>
+                    <option value="ISK">kr króna</option>
+                  </select>
+                </div>
+                <div><label for="s-unit">Or a unit instead</label><input id="s-unit" placeholder="pint, coffee, honour point" maxlength="20"></div>
+              </div>
+              <div class="row">
+                <div><label for="s-buyin">Buy-in per manager</label><input id="s-buyin" type="number" min="0" step="0.5" value="0"></div>
+                <div><label for="s-penalty">Last place each week pays</label><input id="s-penalty" type="number" min="0" step="0.5" value="0"></div>
+                <div><label for="s-season-penalty">Bottom of the season pays</label><input id="s-season-penalty" type="number" min="0" step="0.5" value="0"></div>
+              </div>
+              <p class="small muted">Zero means off. The pot is a tab, not a wallet — nothing here moves
+                money, and the admin marks people off as they settle up.</p>
             </div>
-            <div><label for="s-unit">Or a unit instead</label><input id="s-unit" placeholder="pint, coffee, honour point" maxlength="20"></div>
-          </div>
-          <div class="row">
-            <div><label for="s-buyin">Buy-in</label><input id="s-buyin" type="number" min="0" step="0.5" value="0"></div>
-            <div><label for="s-penalty">Last-place penalty</label><input id="s-penalty" type="number" min="0" step="0.5" value="0"></div>
-          </div>
-          <p class="small muted">The pot is a tab, not a wallet. Nothing moves money — the admin marks people off as they settle up.</p>
+          </details>
           <button class="act" id="btn-create">Create league</button>
         </div>
       </details>
@@ -865,6 +885,10 @@
         ? `${d.league.members} managers. The worst ${d.league.drop_worst} gameweeks are dropped.`
         : `${d.league.members} managers. Winning a week is worth ${d.league.members} points, last place is worth 1.`;
 
+      // A league that plays for nothing shouldn't have a tab about money.
+      const potTab = document.querySelector('#tabs button[data-view="ledger"]');
+      if (potTab) potTab.classList.toggle("hidden", !d.league.has_stakes);
+
       body.innerHTML = "";
       if (!d.gws.length) { body.textContent = "The table fills up after gameweek 1."; return; }
 
@@ -922,13 +946,15 @@
     try {
       const d = await api(`/api/ledger?id=${state.leagueId}`);
       const L = d.league;
-      $("#pot-eyebrow").textContent = `${L.name} · ${stake(L.buy_in, L)} buy-in · ${stake(L.penalty, L)} penalty`;
+      $("#pot-eyebrow").textContent = L.has_stakes
+        ? `${L.name} · ${stake(L.buy_in, L)} buy-in · ${stake(L.penalty, L)} penalty`
+        : L.name;
 
       body.innerHTML = "";
 
-      if (!Number(L.buy_in) && !Number(L.penalty)) {
+      if (!L.has_stakes) {
         body.appendChild(el("p", "muted",
-          "No buy-in and no penalties in this league. The admin can switch them on in settings."));
+          "This league doesn't play for anything. The admin can add a buy-in or a penalty in settings, but plenty of leagues never do."));
         $("#ledger-history").innerHTML = "";
         return;
       }
@@ -1075,9 +1101,12 @@
     state.leagueId = id;
     localStorage.setItem("ug_league", String(id));
     $("#tabs").classList.remove("hidden");
+    // Hidden until the league table tells us there is a pot to show.
+    document.querySelector('#tabs button[data-view="ledger"]').classList.add("hidden");
     await loadPlayers();
     await loadTeam();
     show("team");
+    loadTable();
   }
 
   function renderLeagues(leagues) {
@@ -1147,6 +1176,7 @@
       stake_unit: $("#s-unit").value.trim(),
       buy_in: Number($("#s-buyin").value),
       penalty: Number($("#s-penalty").value),
+      season_penalty: Number($("#s-season-penalty").value),
     };
     try {
       const d = await api("/api/session", { method: "POST", body: JSON.stringify(payload) });
@@ -1186,6 +1216,18 @@
     reslot(); render();
     say("#team-msg", "Cheapest legal squad is on the pitch. Now you have budget to build on.", true);
   });
+
+  const SCORING_NOTES = {
+    flat: "Nobody ever scores zero. Winning a week is worth as much as the league has managers, last place still banks 1, and a bad week costs you a handful of points rather than your season.",
+    top5: "Tightest at the top, but in a ten-manager league the bottom half scores nothing most weeks — around 24 of the 38.",
+    f1: "Rewards winning hard. The gap opens up fast, so by spring the title is usually settled.",
+  };
+
+  function updateScoringNote() {
+    $("#scoring-note").textContent = SCORING_NOTES[$("#s-scoring").value] || "";
+  }
+  $("#s-scoring").addEventListener("change", updateScoringNote);
+  updateScoringNote();
 
   ["f-pos", "f-club", "f-sort"].forEach((id) => $("#" + id).addEventListener("change", renderList));
   $("#f-name").addEventListener("input", renderList);

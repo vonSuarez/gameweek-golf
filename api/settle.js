@@ -1,5 +1,5 @@
 const { sql, ok, bad, requireSecret } = require('./_lib');
-const { scoreEntry, rankRound } = require('./_scoring');
+const { scoreEntry, rankRound, seasonTotal } = require('./_scoring');
 const { autoRoll } = require('./_entries');
 
 // Closes a round: carries over any missing teams, scores everyone, ranks them
@@ -33,7 +33,8 @@ module.exports = async function handler(req, res) {
       const lp = await sql`select element, points, minutes from live_points where gw = ${gw}`;
       for (const row of lp) live[row.element] = { points: row.points, minutes: row.minutes };
 
-      const leagues = await sql`select id, scoring, penalty from leagues`;
+      const leagues = await sql`
+        select id, scoring, penalty, season_penalty, drop_worst from leagues`;
 
       for (const league of leagues) {
         if (!provisional) await autoRoll(league.id, gw);
@@ -91,6 +92,11 @@ module.exports = async function handler(req, res) {
           winner: ranked[0].manager_id,
           last: loser ? loser.manager_id : null,
         });
+
+        if (!provisional && Number(league.season_penalty) > 0) {
+          const charged = await chargeSeasonPenalty(league);
+          if (charged) report.push({ league: league.id, season_penalty: charged });
+        }
       }
     }
 
@@ -99,3 +105,48 @@ module.exports = async function handler(req, res) {
     return bad(res, err.message, 500);
   }
 };
+
+/**
+ * Charge whoever finishes bottom of the season table — but only once every
+ * gameweek is played and settled, and only if the league opted in.
+ */
+async function chargeSeasonPenalty(league) {
+  const remaining = await sql`
+    select count(*)::int as n from gameweeks
+    where not (finished = true and data_checked = true)`;
+  if (remaining[0].n > 0) return null;
+
+  const unsettled = await sql`
+    select count(*)::int as n from gameweeks g
+    where not exists (select 1 from results r where r.gw = g.id and r.league_id = ${league.id})`;
+  if (unsettled[0].n > 0) return null;
+
+  const rows = await sql`
+    select manager_id, placement_points from results where league_id = ${league.id}`;
+  if (!rows.length) return null;
+
+  const byManager = new Map();
+  for (const r of rows) {
+    if (!byManager.has(r.manager_id)) byManager.set(r.manager_id, []);
+    byManager.get(r.manager_id).push(r.placement_points);
+  }
+
+  const totals = [...byManager.entries()]
+    .map(([manager_id, points]) => ({ manager_id, total: seasonTotal(points, league.drop_worst) }))
+    .sort((a, b) => a.total - b.total);
+
+  if (totals.length < 2) return null;
+  const bottom = totals[0];
+
+  // A tie for the wooden spoon means nobody pays. Better to let it go than to
+  // charge someone on a coin flip.
+  if (totals[1].total === bottom.total) return null;
+
+  await sql`
+    insert into ledger (league_id, manager_id, gw, kind, amount, note)
+    values (${league.id}, ${bottom.manager_id}, null, 'season_penalty',
+            ${league.season_penalty}, 'Bottom of the season table')
+    on conflict do nothing`;
+
+  return bottom.manager_id;
+}

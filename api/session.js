@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
       const rows = await sql`
         update leagues set
           name = ${s.name}, currency = ${s.currency}, stake_unit = ${s.stakeUnit},
-          buy_in = ${s.buyIn}, penalty = ${s.penalty},
+          buy_in = ${s.buyIn}, penalty = ${s.penalty}, season_penalty = ${s.seasonPenalty},
           scoring = ${s.scoring}, drop_worst = ${s.dropWorst}
         where id = ${leagueId} returning *`;
       return ok(res, { league: rows[0] });
@@ -39,9 +39,10 @@ module.exports = async function handler(req, res) {
       for (let i = 0; i < 6; i++) {
         code = newCode();
         rows = await sql`
-          insert into leagues (code, name, owner_id, drop_worst, currency, stake_unit, buy_in, penalty, scoring)
+          insert into leagues (code, name, owner_id, drop_worst, currency, stake_unit,
+                               buy_in, penalty, season_penalty, scoring)
           values (${code}, ${s.name}, ${me.id}, ${s.dropWorst}, ${s.currency},
-                  ${s.stakeUnit}, ${s.buyIn}, ${s.penalty}, ${s.scoring})
+                  ${s.stakeUnit}, ${s.buyIn}, ${s.penalty}, ${s.seasonPenalty}, ${s.scoring})
           on conflict (code) do nothing returning *`;
         if (rows.length) break;
       }
@@ -90,6 +91,7 @@ function readSettings(b, existing) {
     stakeUnit: (b.stake_unit || '').trim().slice(0, 20),
     buyIn: money(b.buy_in),
     penalty: money(b.penalty),
+    seasonPenalty: money(b.season_penalty),
     scoring: SCORINGS.includes(b.scoring) ? b.scoring : existing.scoring || 'flat',
     dropWorst: Math.max(0, Math.min(20, Number(b.drop_worst) || 0)),
   };

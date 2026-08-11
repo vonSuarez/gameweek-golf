@@ -57,8 +57,9 @@ module.exports = async function handler(req, res) {
     const rows = await sql`
       select m.id as manager_id, m.name,
         coalesce(sum(l.amount) filter (where l.kind = 'buy_in'), 0)     as buy_in,
-        coalesce(sum(l.amount) filter (where l.kind = 'penalty'), 0)    as penalties,
+        coalesce(sum(l.amount) filter (where l.kind in ('penalty','season_penalty')), 0) as penalties,
         coalesce(count(*)      filter (where l.kind = 'penalty'), 0)    as penalty_count,
+        coalesce(sum(l.amount) filter (where l.kind = 'season_penalty'), 0) as season_penalty,
         coalesce(sum(l.amount) filter (where l.kind = 'adjustment'), 0) as adjustments,
         coalesce(-sum(l.amount) filter (where l.kind = 'payment'), 0)   as paid,
         coalesce(sum(l.amount), 0)                                      as outstanding
@@ -85,6 +86,9 @@ module.exports = async function handler(req, res) {
         stake_unit: league.stake_unit,
         buy_in: Number(league.buy_in),
         penalty: Number(league.penalty),
+        season_penalty: Number(league.season_penalty),
+        has_stakes: Number(league.buy_in) > 0 || Number(league.penalty) > 0
+                    || Number(league.season_penalty) > 0,
         scoring: league.scoring,
       },
       is_admin: isAdmin,

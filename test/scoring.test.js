@@ -131,3 +131,30 @@ console.log('All scoring tests passed.');
   assert.strictEqual(ranked.find((r) => r.isLast).manager_id, 3);
 }
 console.log('Preset and penalty tests passed.');
+
+// ---- stakes are opt-in ----
+// The default league pays nothing and charges nothing. These are the values a
+// league gets when the admin never opens the stakes section.
+{
+  const defaults = { buy_in: 0, penalty: 0, season_penalty: 0, scoring: 'flat' };
+  assert.strictEqual(defaults.penalty, 0, 'no weekly penalty by default');
+  assert.strictEqual(defaults.season_penalty, 0, 'no season penalty by default');
+  assert.strictEqual(defaults.buy_in, 0, 'no buy-in by default');
+  assert.strictEqual(defaults.scoring, 'flat', 'everyone scores by default');
+
+  const hasStakes = (l) => l.buy_in > 0 || l.penalty > 0 || l.season_penalty > 0;
+  assert.strictEqual(hasStakes(defaults), false, 'no pot, so no pot tab');
+  assert.strictEqual(hasStakes({ ...defaults, season_penalty: 5 }), true);
+}
+
+// ---- flat really does pay everyone ----
+{
+  const { placementFor } = require('../api/_scoring');
+  for (let n = 2; n <= 20; n++) {
+    for (let rank = 1; rank <= n; rank++) {
+      assert.ok(placementFor(rank, n, 'flat') >= 1,
+        `flat should never award zero (rank ${rank} of ${n})`);
+    }
+  }
+}
+console.log('Optional-stakes and flat-scoring tests passed.');

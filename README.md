@@ -73,14 +73,28 @@ external pinger.
 
 | Setting | Options |
 |---|---|
-| `scoring` | `flat` (10…1, everyone scores — default), `top5` (5-4-3-2-1), `f1` (25-18-15…) |
+| `scoring` | **`flat`** (10…1, everyone scores — the default and the recommended setting), `top5` (5-4-3-2-1), `f1` (25-18-15…) |
 | `drop_worst` | 0, 6 or 12 worst rounds dropped |
 | `currency` | GBP, USD, EUR, ISK |
 | `stake_unit` | A free-text unit instead of currency — "pint", "coffee", "honour point" |
-| `buy_in` | Season buy-in per manager |
-| `penalty` | Charged to whoever finishes last in a round |
+| `buy_in` | Season buy-in per manager — **0 by default** |
+| `penalty` | Charged to whoever finishes last in a round — **0 by default** |
+| `season_penalty` | Charged to whoever finishes bottom of the season table — **0 by default** |
 
-### The pot
+### The pot is optional
+
+Stakes are something a league opts into, not part of the game. All three money
+settings default to zero, the stakes section is collapsed when you create a
+league, and a league that leaves them alone never sees a pot tab at all.
+
+Two penalties are available and they are independent — a league can run one,
+both, or neither:
+
+- **Weekly**: whoever posts the lowest score in a round. Written during
+  settlement, never on a provisional table, since last place moves all weekend.
+- **Season**: whoever finishes bottom of the final table. Charged once every
+  gameweek is played and settled. A tie for the wooden spoon means nobody pays —
+  better to let it go than to charge someone on a coin flip.
 
 The `ledger` table holds one row per movement: buy-ins, penalties, payments and
 adjustments. The penalty is written during settlement (`settle.js`) and never on
@@ -104,6 +118,10 @@ flat           0.0               0              139              97%
 top5          24.4               4               81              70%
 f1             0.0               0              334              14%
 ```
+
+`flat` is the one the game was designed around: with ten managers, winning a
+week is worth 10, last place still banks 1, and **nobody ever scores zero**.
+A test asserts this holds for every league size from 2 to 20.
 
 Under `top5`, a bottom-half manager opens the app and sees a zero next to their
 name in 24 of 38 weeks. That is exactly the group the game exists to keep. The

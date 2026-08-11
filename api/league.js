@@ -82,6 +82,9 @@ module.exports = async function handler(req, res) {
         scoring: league.scoring, currency: league.currency,
         stake_unit: league.stake_unit,
         buy_in: Number(league.buy_in), penalty: Number(league.penalty),
+        season_penalty: Number(league.season_penalty),
+        has_stakes: Number(league.buy_in) > 0 || Number(league.penalty) > 0
+                    || Number(league.season_penalty) > 0,
         is_admin: league.owner_id === me.id,
       },
       table, honours, wooden, gws: playedGws, me: me.id,
