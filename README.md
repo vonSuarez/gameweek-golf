@@ -127,13 +127,68 @@ Under `top5`, a bottom-half manager opens the app and sees a zero next to their
 name in 24 of 38 weeks. That is exactly the group the game exists to keep. The
 setting is still offered — it is a league's call, not ours.
 
-## Tests
+## How to test it
+
+### 1. Locally, before touching any infrastructure
 
 ```bash
-npm test                     # scoring rules, auto-subs, captaincy, placement, penalties
-node test/simulate.js        # what a whole season looks like
-node test/compare-scoring.js # the three presets side by side
+npm install
+npm test
 ```
+
+`npm test` runs the unit tests and then a full end-to-end test that boots a
+real Postgres in-process (PGlite), applies `schema.sql`, and drives the actual
+API handlers. It registers ten managers, creates a league, saves squads,
+rejects an illegal one, plays two gameweeks, settles them, checks the placement
+points, re-settles to prove idempotency, charges and clears a debt, and
+verifies that a manager who forgets gets last week's team carried over.
+
+Nothing is mocked except the FPL feed. If this passes, the SQL is valid and the
+handlers work together.
+
+```bash
+npm run simulate   # what a whole season looks like
+npm run compare    # the three scoring presets side by side
+```
+
+### 2. Against real infrastructure
+
+```bash
+# Neon: create a project, copy the connection string
+psql "$DATABASE_URL" -f schema.sql
+
+# Vercel: link the repo, set DATABASE_URL and SYNC_SECRET, deploy
+curl "https://<domain>/api/sync?secret=$SYNC_SECRET"
+```
+
+That last call is the one thing the local tests cannot cover — it is the only
+place the code talks to FPL. A healthy response looks like:
+
+```json
+{ "synced": true, "clubs": 20, "gameweeks": 38, "players": 700-ish }
+```
+
+If it fails, the likely causes are a missing user-agent header (already set),
+FPL being down, or `DATABASE_URL` not reaching Neon.
+
+### 3. Click through the app without waiting for a real gameweek
+
+```bash
+DATABASE_URL=... DEMO_BASE_URL=https://<domain> npm run demo
+```
+
+This creates a ten-manager Demo League with squads, settled results and a
+populated pot, then prints a sign-in link per manager. Open one and you are
+that manager; the first link is the admin, so that is where the pot is
+editable. Re-run with `--wipe` to clear it.
+
+Worth checking by hand once it is up:
+
+- The pot tab is **absent** in a league created without stakes
+- Saving a squad over budget shows a specific error, not a generic one
+- "Copy last week" warns when price rises have pushed you over
+- The deadline countdown turns red inside six hours
+- It all works on a phone — that is where people will actually pick teams
 
 ## Legal
 
@@ -148,6 +203,13 @@ node test/compare-scoring.js # the three presets side by side
   own player prices or license data from Opta/Sportradar
 - **No "Premier League" or "FPL" in the domain, title or marketing**, and no
   club badges. Use club abbreviations and colours
+
+## Not verified yet
+
+- **The FPL sync has never run against the live API.** Everything else is
+  covered by the end-to-end test, but `/api/sync` needs one real call. Do that
+  first.
+- No load testing. Fine for mates' leagues; unknown above a few thousand.
 
 ## To do
 

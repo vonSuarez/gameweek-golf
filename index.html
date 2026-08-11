@@ -1239,6 +1239,14 @@
   setInterval(renderCountdown, 30000);
 
   (async () => {
+    // A token in the URL signs you straight in. Used by the demo seeder, and
+    // handy for opening your league on a second device.
+    const urlToken = new URLSearchParams(location.search).get("token");
+    if (urlToken) {
+      state.token = urlToken;
+      localStorage.setItem("ug_token", urlToken);
+      history.replaceState({}, "", location.pathname);
+    }
     if (!state.token) return;
     try {
       const d = await refreshSession();

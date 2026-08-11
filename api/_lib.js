@@ -1,6 +1,21 @@
 const { neon } = require('@neondatabase/serverless');
 
-const sql = neon(process.env.DATABASE_URL);
+// The client is created on first use rather than at import time, and can be
+// swapped out. That lets the end-to-end test run every handler against a real
+// Postgres in-process instead of mocking the database away.
+let client = null;
+
+function setSql(fn) {
+  client = fn;
+}
+
+function sql(strings, ...values) {
+  if (!client) {
+    if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
+    client = neon(process.env.DATABASE_URL);
+  }
+  return client(strings, ...values);
+}
 
 const FPL = 'https://fantasy.premierleague.com/api';
 
@@ -57,4 +72,4 @@ async function body(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
-module.exports = { sql, fpl, json, ok, bad, manager, requireSecret, newToken, newCode, body };
+module.exports = { sql, setSql, fpl, json, ok, bad, manager, requireSecret, newToken, newCode, body };

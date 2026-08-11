@@ -4,9 +4,17 @@
   "private": true,
   "description": "Fantasy football scored like a golf order of merit — every gameweek resets.",
   "scripts": {
-    "test": "node test/scoring.test.js"
+    "test": "node test/scoring.test.js && node test/e2e.js",
+    "test:unit": "node test/scoring.test.js",
+    "test:e2e": "node test/e2e.js",
+    "simulate": "node test/simulate.js",
+    "compare": "node test/compare-scoring.js",
+    "demo": "node scripts/demo.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
   }
 }
