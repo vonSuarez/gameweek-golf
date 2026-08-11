@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Umferðaleikurinn</title>
+<meta name="description" content="Fantasy þar sem hver umferð byrjar upp á nýtt. Sigurvegari vikunnar fær flest stig — engin níu mánaða refsing fyrir slæman ágúst.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pitch:      #0F2E23;
+    --pitch-2:    #17402F;
+    --pitch-3:    #1E5240;
+    --chalk:      #E8EFE7;
+    --chalk-dim:  #9DB3A6;
+    --brass:      #C89B3C;
+    --brass-dim:  #7C6226;
+    --flag:       #D8492C;
+    --ink:        #06120D;
+    --radius:     3px;
+    --card-w:     26px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--pitch);
+    color: var(--chalk);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    /* faint chalk stripes, like mown turf — sits behind everything */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: repeating-linear-gradient(90deg,
+      rgba(255,255,255,.014) 0 60px, transparent 60px 120px);
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 18px 80px; }
+
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 900; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.02; }
+  h2 { font-size: 21px; }
+
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  .eyebrow {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--brass); font-weight: 700;
+  }
+
+  /* ---------- top bar ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--pitch) 92%, black);
+    border-bottom: 1px solid var(--pitch-3);
+    backdrop-filter: blur(8px);
+  }
+  .bar { max-width: 860px; margin: 0 auto; padding: 11px 18px; display: flex; align-items: center; gap: 14px; }
+  .brand { font-family: Fraunces, serif; font-weight: 900; font-size: 17px; letter-spacing: -.02em; }
+  .brand span { color: var(--brass); }
+  .bar .spacer { flex: 1; }
+  .countdown { text-align: right; line-height: 1.15; }
+  .countdown b { display: block; font-size: 14px; }
+  .countdown small { color: var(--chalk-dim); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .countdown.urgent b { color: var(--flag); }
+
+  nav { display: flex; gap: 2px; max-width: 860px; margin: 0 auto; padding: 0 12px; }
+  nav button {
+    flex: 1; background: none; border: 0; border-bottom: 2px solid transparent;
+    color: var(--chalk-dim); font: inherit; font-weight: 500; font-size: 13px;
+    padding: 10px 4px; cursor: pointer;
+  }
+  nav button[aria-selected="true"] { color: var(--chalk); border-bottom-color: var(--brass); }
+  nav button:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+
+  /* ---------- generic ---------- */
+  .panel { background: var(--pitch-2); border: 1px solid var(--pitch-3); border-radius: var(--radius); padding: 16px; }
+  .stack > * + * { margin-top: 14px; }
+  .muted { color: var(--chalk-dim); }
+  .small { font-size: 13px; }
+
+  button.act, a.act {
+    display: inline-block; background: var(--brass); color: var(--ink);
+    border: 0; border-radius: var(--radius); padding: 10px 16px;
+    font: inherit; font-weight: 700; cursor: pointer; text-decoration: none;
+  }
+  button.act[disabled] { background: var(--pitch-3); color: var(--chalk-dim); cursor: not-allowed; }
+  button.ghost {
+    background: none; border: 1px solid var(--pitch-3); color: var(--chalk);
+    border-radius: var(--radius); padding: 9px 14px; font: inherit; cursor: pointer;
+  }
+  button.ghost:hover { border-color: var(--brass); }
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  input, select {
+    background: var(--pitch); border: 1px solid var(--pitch-3); color: var(--chalk);
+    border-radius: var(--radius); padding: 10px 12px; font: inherit; width: 100%;
+  }
+  label { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--chalk-dim); margin-bottom: 5px; }
+
+  .notice { border-left: 2px solid var(--flag); padding: 8px 12px; background: rgba(216,73,44,.08); font-size: 14px; }
+  .notice.good { border-color: var(--brass); background: rgba(200,155,60,.09); }
+
+  /* ---------- budget ---------- */
+  .budget { display: flex; align-items: baseline; gap: 10px; }
+  .budget .figure { font-family: "JetBrains Mono", monospace; font-size: 26px; font-weight: 700; }
+  .budget .figure.over { color: var(--flag); }
+  .meter { height: 3px; background: var(--pitch); margin-top: 10px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--brass); transition: width .25s; }
+  .meter i.over { background: var(--flag); }
+
+  /* ---------- pitch ---------- */
+  .field {
+    background:
+      radial-gradient(ellipse at 50% -20%, rgba(255,255,255,.05), transparent 60%),
+      var(--pitch-2);
+    border: 1px solid var(--pitch-3); border-radius: var(--radius);
+    padding: 18px 10px; display: grid; gap: 14px;
+  }
+  .line { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .shirt {
+    width: 76px; background: none; border: 0; color: inherit; font: inherit;
+    cursor: pointer; text-align: center; padding: 0;
+  }
+  .shirt .badge {
+    height: 40px; border-radius: 2px; display: flex; align-items: center; justify-content: center;
+    background: var(--pitch-3); font-family: "JetBrains Mono", monospace; font-weight: 700;
+    font-size: 12px; letter-spacing: .04em; border: 1px solid transparent;
+  }
+  .shirt.captain .badge { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .shirt.vice .badge { border-color: var(--brass-dim); }
+  .shirt.empty .badge { background: none; border: 1px dashed var(--pitch-3); color: var(--chalk-dim); }
+  .shirt.doubt .badge { background: #3E2A18; }
+  .shirt .nm { display: block; font-size: 11px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shirt .pr { display: block; font-size: 10px; color: var(--chalk-dim); font-family: "JetBrains Mono", monospace; }
+  .armband { color: var(--brass); font-weight: 700; }
+
+  .bench { border-top: 1px dashed var(--pitch-3); padding-top: 14px; }
+  .bench .eyebrow { text-align: center; display: block; margin-bottom: 10px; }
+
+  /* ---------- player list ---------- */
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters select, .filters input { width: auto; flex: 1; min-width: 110px; }
+  .plist { max-height: 420px; overflow-y: auto; border: 1px solid var(--pitch-3); border-radius: var(--radius); }
+  .prow {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+    padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.05);
+    background: none; border-left: 0; border-right: 0; border-top: 0;
+    color: inherit; font: inherit; width: 100%; text-align: left; cursor: pointer;
+  }
+  .prow:hover { background: var(--pitch-3); }
+  .prow[disabled] { opacity: .35; cursor: not-allowed; }
+  .prow .who b { font-weight: 500; }
+  .prow .who small { color: var(--chalk-dim); display: block; font-size: 11px; }
+  .prow .pts, .prow .cost { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .prow .cost { color: var(--brass); }
+
+  /* ---------- scorecard ---------- */
+  .cardscroll { overflow-x: auto; }
+  table.card { border-collapse: collapse; font-size: 13px; }
+  table.card th, table.card td { padding: 6px 8px; text-align: center; white-space: nowrap; }
+  table.card th.who, table.card td.who { text-align: left; position: sticky; left: 0; background: var(--pitch-2); z-index: 2; }
+  table.card thead th { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--chalk-dim); font-weight: 500; border-bottom: 1px solid var(--pitch-3); }
+  table.card tbody tr + tr td { border-top: 1px solid rgba(255,255,255,.05); }
+  .cell { display: inline-block; min-width: var(--card-w); font-family: "JetBrains Mono", monospace; }
+  .cell.win { background: var(--brass); color: var(--ink); font-weight: 700; border-radius: 2px; }
+  .cell.podium { color: var(--brass); }
+  .cell.dropped { color: var(--chalk-dim); text-decoration: line-through; opacity: .5; }
+  .total { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 15px; }
+  tr.me td { background: rgba(200,155,60,.07); }
+  tr.me td.who { background: color-mix(in srgb, var(--pitch-2) 88%, var(--brass)); }
+
+  /* ---------- honours ---------- */
+  .honours { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1px; background: var(--pitch-3); border: 1px solid var(--pitch-3); }
+  .honour { background: var(--pitch-2); padding: 11px 12px; }
+  .honour .gw { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--chalk-dim); }
+  .honour .nm { font-family: Fraunces, serif; font-weight: 600; font-size: 16px; }
+  .honour .sc { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--brass); }
+
+  /* ---------- misc ---------- */
+  .hero { padding: 44px 0 26px; }
+  .hero p { max-width: 46ch; color: var(--chalk-dim); }
+  .hidden { display: none !important; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .row > * { flex: 1; min-width: 140px; }
+  .code { font-family: "JetBrains Mono", monospace; letter-spacing: .22em; color: var(--brass); font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (max-width: 520px) {
+    .shirt { width: 62px; }
+    .shirt .badge { height: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">Umferða<span>leikurinn</span></div>
+    <div class="spacer"></div>
+    <div class="countdown" id="countdown"></div>
+  </div>
+  <nav id="tabs" class="hidden">
+    <button data-view="team" aria-selected="true">Liðið mitt</button>
+    <button data-view="round">Umferðin</button>
+    <button data-view="table">Deildin</button>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== onboarding ===== -->
+  <section id="view-start">
+    <div class="hero">
+      <div class="eyebrow">Fantasy sem núllstillist</div>
+      <h1>Hver umferð er sitt eigið mót.</h1>
+      <p>Sama leikmannaval og sömu verð og þú þekkir. Frjáls skipti fyrir hverja umferð, engin refsing.
+         Sá sem skorar mest í umferðinni vinnur vikuna — og tekur bara sætisstigin með sér áfram,
+         ekki 74 stigin sín. Slæmur ágúst kostar þig nokkur stig, ekki tímabilið.</p>
+    </div>
+
+    <div class="panel stack" id="register">
+      <div><label for="mgrname">Stjóranafn</label><input id="mgrname" maxlength="30" placeholder="Vilhjálmur"></div>
+      <button class="act" id="btn-register">Halda áfram</button>
+    </div>
+
+    <div class="panel stack hidden" id="leagues">
+      <h2>Deildirnar þínar</h2>
+      <div id="league-list" class="stack"></div>
+      <div class="row">
+        <div><label for="newleague">Stofna deild</label><input id="newleague" placeholder="Vinnudeildin"></div>
+        <button class="act" id="btn-create" style="flex:0 0 auto">Stofna</button>
+      </div>
+      <div class="row">
+        <div><label for="joincode">Ganga í deild</label><input id="joincode" placeholder="KV7Q2M" maxlength="6" style="text-transform:uppercase"></div>
+        <button class="ghost" id="btn-join" style="flex:0 0 auto">Ganga í</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== team ===== -->
+  <section id="view-team" class="hidden stack">
+    <div class="panel">
+      <div class="budget">
+        <div>
+          <div class="eyebrow">Eftir af budget</div>
+          <div class="figure" id="budget-left">100.0</div>
+        </div>
+        <div style="flex:1">
+          <div class="small muted" id="squad-count">0 af 15 leikmönnum valdir</div>
+          <div class="meter"><i id="budget-bar" style="width:0%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="team-msg"></div>
+
+    <div class="field" id="pitch"></div>
+
+    <div class="row">
+      <button class="act" id="btn-save">Vista liðið</button>
+      <button class="ghost" id="btn-autofill" style="flex:0 0 auto">Fylla sjálfkrafa</button>
+      <button class="ghost" id="btn-clear" style="flex:0 0 auto">Hreinsa</button>
+    </div>
+
+    <div class="panel stack">
+      <h2 id="picker-title">Veldu leikmenn</h2>
+      <div class="filters">
+        <select id="f-pos">
+          <option value="">Allar stöður</option>
+          <option value="1">Markverðir</option>
+          <option value="2">Varnarmenn</option>
+          <option value="3">Miðjumenn</option>
+          <option value="4">Sóknarmenn</option>
+        </select>
+        <select id="f-club"><option value="">Öll félög</option></select>
+        <select id="f-sort">
+          <option value="cost">Dýrastir</option>
+          <option value="points">Flest stig</option>
+          <option value="form">Form</option>
+          <option value="cheap">Ódýrastir</option>
+        </select>
+        <input id="f-name" placeholder="Leita">
+      </div>
+      <div class="plist" id="plist"></div>
+    </div>
+  </section>
+
+  <!-- ===== round ===== -->
+  <section id="view-round" class="hidden stack">
+    <div>
+      <div class="eyebrow" id="round-label">Umferð</div>
+      <h1 id="round-title">Staðan í umferðinni</h1>
+    </div>
+    <div class="panel"><div id="round-body" class="muted">Sæki stöðuna…</div></div>
+  </section>
+
+  <!-- ===== table ===== -->
+  <section id="view-table" class="hidden stack">
+    <div>
+      <div class="eyebrow" id="table-eyebrow">Deildin</div>
+      <h1 id="table-title">Stigatafla</h1>
+      <p class="muted small" id="table-note"></p>
+    </div>
+    <div class="panel cardscroll"><div id="table-body" class="muted">Sæki töfluna…</div></div>
+    <div>
+      <div class="eyebrow">Sigurvegarar vikunnar</div>
+      <div class="honours" id="honours"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const POS = { 1: "MV", 2: "VM", 3: "MM", 4: "SM" };
+  const POS_LONG = { 1: "Markvörður", 2: "Varnarmaður", 3: "Miðjumaður", 4: "Sóknarmaður" };
+  const NEED = { 1: 2, 2: 5, 3: 5, 4: 3 };
+  const BUDGET = 1000;
+  const MAX_CLUB = 3;
+
+  const $ = (s) => document.querySelector(s);
+  const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const money = (c) => (c / 10).toFixed(1);
+
+  const state = {
+    token: localStorage.getItem("ug_token") || null,
+    manager: null,
+    leagueId: Number(localStorage.getItem("ug_league")) || null,
+    league: null,
+    players: [], byId: new Map(), clubs: [],
+    squad: [],            // [{ element, slot, is_captain, is_vice }]
+    gw: null, deadline: null, locked: false,
+    view: "team",
+  };
+
+  // ---------- api ----------
+  async function api(path, opts = {}) {
+    const headers = { "Content-Type": "application/json" };
+    if (state.token) headers["x-manager-token"] = state.token;
+    const res = await fetch(path, { ...opts, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Eitthvað fór úrskeiðis.");
+    return data;
+  }
+
+  function say(target, text, good = false) {
+    const box = $(target);
+    box.innerHTML = "";
+    if (!text) return;
+    box.appendChild(el("div", good ? "notice good" : "notice", text));
+  }
+
+  // ---------- squad helpers ----------
+  const inSquad = (id) => state.squad.some((p) => p.element === id);
+  const posCount = (pos) => state.squad.filter((p) => state.byId.get(p.element).position === pos).length;
+  const clubCount = (club) => state.squad.filter((p) => state.byId.get(p.element).club_id === club).length;
+  const totalCost = () => state.squad.reduce((s, p) => s + state.byId.get(p.element).now_cost, 0);
+  const starters = () => state.squad.filter((p) => p.slot <= 11).sort((a, b) => a.slot - b.slot);
+  const benched = () => state.squad.filter((p) => p.slot > 11).sort((a, b) => a.slot - b.slot);
+
+  function canAdd(player) {
+    if (inSquad(player.id)) return "Þegar í liðinu";
+    if (state.squad.length >= 15) return "Liðið er fullt";
+    if (posCount(player.position) >= NEED[player.position]) return `Nóg af ${POS_LONG[player.position].toLowerCase()}um`;
+    if (clubCount(player.club_id) >= MAX_CLUB) return `Hámark ${MAX_CLUB} frá sama félagi`;
+    if (totalCost() + player.now_cost > BUDGET) return "Ekki nóg eftir af budget";
+    return null;
+  }
+
+  function addPlayer(player) {
+    if (canAdd(player)) return;
+    state.squad.push({ element: player.id, slot: 0 });
+    reslot();
+    render();
+  }
+
+  function removePlayer(id) {
+    state.squad = state.squad.filter((p) => p.element !== id);
+    reslot();
+    render();
+  }
+
+  /**
+   * Hand out slots so the pitch always shows a legal XI: keeper first, then the
+   * strongest legal formation from whoever is picked. Existing captain and
+   * bench choices survive where they still make sense.
+   */
+  function reslot() {
+    const withPos = state.squad.map((p) => ({ ...p, ...state.byId.get(p.element) }));
+    const byPos = (pos) => withPos.filter((p) => p.position === pos)
+      .sort((a, b) => (b.wasStarter ? 1 : 0) - (a.wasStarter ? 1 : 0) || b.total_points - a.total_points);
+
+    withPos.forEach((p) => { p.wasStarter = p.slot > 0 && p.slot <= 11; });
+
+    const gk = byPos(1), def = byPos(2), mid = byPos(3), fwd = byPos(4);
+    const xi = [];
+    if (gk[0]) xi.push(gk[0]);
+    def.slice(0, Math.min(def.length, 5)).forEach((p, i) => { if (i < 3 || xi.length < 11) xi.push(p); });
+    fwd.slice(0, Math.min(fwd.length, 3)).forEach((p, i) => { if (i < 1 || xi.length < 11) xi.push(p); });
+    mid.forEach((p) => { if (xi.length < 11) xi.push(p); });
+
+    // Trim back to 11 without breaking the minimums.
+    const min = { 1: 1, 2: 3, 3: 2, 4: 1 };
+    while (xi.length > 11) {
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      xi.forEach((p) => counts[p.position]++);
+      const droppable = [...xi].reverse().find((p) => counts[p.position] > min[p.position] && p.position !== 1);
+      if (!droppable) break;
+      xi.splice(xi.indexOf(droppable), 1);
+    }
+
+    const order = { 1: 0, 2: 1, 3: 2, 4: 3 };
+    xi.sort((a, b) => order[a.position] - order[b.position] || b.total_points - a.total_points);
+
+    const startIds = new Set(xi.map((p) => p.element));
+    const bench = withPos.filter((p) => !startIds.has(p.element));
+    const benchGk = bench.filter((p) => p.position === 1);
+    const benchOut = bench.filter((p) => p.position !== 1).sort((a, b) => b.total_points - a.total_points);
+
+    const slots = new Map();
+    xi.forEach((p, i) => slots.set(p.element, i + 1));
+    [...benchGk, ...benchOut].forEach((p, i) => slots.set(p.element, 12 + i));
+
+    state.squad.forEach((p) => { p.slot = slots.get(p.element) || 15; });
+
+    // Captain must be a starter; fall back to the priciest one.
+    const cap = state.squad.find((p) => p.is_captain && p.slot <= 11);
+    const vice = state.squad.find((p) => p.is_vice && p.slot <= 11 && (!cap || p.element !== cap.element));
+    state.squad.forEach((p) => { p.is_captain = false; p.is_vice = false; });
+    const line = starters();
+    const best = [...line].sort((a, b) => state.byId.get(b.element).now_cost - state.byId.get(a.element).now_cost);
+    const capPick = cap || best[0];
+    const vicePick = vice || best.find((p) => capPick && p.element !== capPick.element);
+    if (capPick) state.squad.find((p) => p.element === capPick.element).is_captain = true;
+    if (vicePick) state.squad.find((p) => p.element === vicePick.element).is_vice = true;
+  }
+
+  function toggleBench(id) {
+    const me = state.squad.find((p) => p.element === id);
+    if (!me) return;
+    const meP = state.byId.get(id);
+
+    if (me.slot <= 11) {
+      // Send to the bench: swap with the first legal bench player.
+      const target = benched().find((b) => {
+        const bp = state.byId.get(b.element);
+        if ((bp.position === 1) !== (meP.position === 1)) return false;
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        starters().forEach((s) => counts[state.byId.get(s.element).position]++);
+        counts[meP.position]--; counts[bp.position]++;
+        return counts[1] === 1 && counts[2] >= 3 && counts[3] >= 2 && counts[4] >= 1;
+      });
+      if (!target) { say("#team-msg", "Ekki hægt — þá er staðan ólögleg."); return; }
+      [me.slot, target.slot] = [target.slot, me.slot];
+    } else {
+      const target = starters().find((s) => {
+        const sp = state.byId.get(s.element);
+        if ((sp.position === 1) !== (meP.position === 1)) return false;
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        starters().forEach((x) => counts[state.byId.get(x.element).position]++);
+        counts[sp.position]--; counts[meP.position]++;
+        return counts[1] === 1 && counts[2] >= 3 && counts[3] >= 2 && counts[4] >= 1;
+      });
+      if (!target) { say("#team-msg", "Ekki hægt — þá er staðan ólögleg."); return; }
+      [me.slot, target.slot] = [target.slot, me.slot];
+    }
+
+    if (me.slot > 11) { me.is_captain = false; me.is_vice = false; }
+    if (!state.squad.some((p) => p.is_captain)) {
+      const s = starters()[0]; if (s) s.is_captain = true;
+    }
+    say("#team-msg", "");
+    render();
+  }
+
+  function setCaptain(id, vice = false) {
+    const me = state.squad.find((p) => p.element === id);
+    if (!me || me.slot > 11) return;
+    const key = vice ? "is_vice" : "is_captain";
+    const other = vice ? "is_captain" : "is_vice";
+    if (me[other]) me[other] = false;
+    state.squad.forEach((p) => { p[key] = false; });
+    me[key] = true;
+    render();
+  }
+
+  // ---------- rendering ----------
+  function renderPitch() {
+    const pitch = $("#pitch");
+    pitch.innerHTML = "";
+
+    const line = starters();
+    const groups = [1, 2, 3, 4].map((pos) => line.filter((p) => state.byId.get(p.element).position === pos));
+
+    groups.forEach((group, gi) => {
+      const row = el("div", "line");
+      const slotsInRow = gi === 0 ? 1 : NEED[gi + 1];
+      group.forEach((p) => row.appendChild(shirt(p)));
+      if (!group.length) {
+        const ghost = el("div", "shirt empty");
+        ghost.appendChild(el("div", "badge", POS[gi + 1]));
+        ghost.appendChild(el("span", "nm", "Vantar"));
+        row.appendChild(ghost);
+      }
+      pitch.appendChild(row);
+    });
+
+    const bench = el("div", "bench");
+    bench.appendChild(el("span", "eyebrow", "Bekkurinn — í þessari röð"));
+    const brow = el("div", "line");
+    benched().forEach((p) => brow.appendChild(shirt(p, true)));
+    if (!benched().length) brow.appendChild(el("div", "muted small", "Enginn á bekknum enn"));
+    bench.appendChild(brow);
+    pitch.appendChild(bench);
+  }
+
+  function shirt(pick, onBench = false) {
+    const p = state.byId.get(pick.element);
+    const b = el("button", "shirt");
+    if (pick.is_captain) b.classList.add("captain");
+    if (pick.is_vice) b.classList.add("vice");
+    if (p.status !== "a") b.classList.add("doubt");
+
+    const badge = el("div", "badge", p.club || POS[p.position]);
+    b.appendChild(badge);
+
+    const nm = el("span", "nm");
+    if (pick.is_captain) { const a = el("span", "armband", "F "); nm.appendChild(a); }
+    if (pick.is_vice) { const a = el("span", "armband", "V "); nm.appendChild(a); }
+    nm.appendChild(document.createTextNode(p.web_name));
+    b.appendChild(nm);
+    b.appendChild(el("span", "pr", money(p.now_cost)));
+
+    b.title = `${p.web_name} — ${POS_LONG[p.position]}, ${money(p.now_cost)}m${p.news ? "\n" + p.news : ""}`;
+    b.addEventListener("click", () => openActions(pick, onBench));
+    return b;
+  }
+
+  function openActions(pick, onBench) {
+    const p = state.byId.get(pick.element);
+    const acts = [
+      [onBench ? "Setja í byrjunarlið" : "Setja á bekk", () => toggleBench(pick.element)],
+    ];
+    if (!onBench) {
+      if (!pick.is_captain) acts.push(["Gera að fyrirliða", () => setCaptain(pick.element, false)]);
+      if (!pick.is_vice) acts.push(["Gera að varafyrirliða", () => setCaptain(pick.element, true)]);
+    }
+    acts.push(["Taka úr liðinu", () => removePlayer(pick.element)]);
+
+    const choice = window.prompt(
+      `${p.web_name} (${POS_LONG[p.position]}, ${money(p.now_cost)}m)\n\n` +
+        acts.map((a, i) => `${i + 1}. ${a[0]}`).join("\n") +
+        "\n\nSláðu inn númer:"
+    );
+    const i = Number(choice) - 1;
+    if (acts[i]) acts[i][1]();
+  }
+
+  function renderBudget() {
+    const cost = totalCost();
+    const left = BUDGET - cost;
+    const fig = $("#budget-left");
+    fig.textContent = money(left);
+    fig.classList.toggle("over", left < 0);
+    $("#squad-count").textContent = `${state.squad.length} af 15 leikmönnum valdir`;
+    const bar = $("#budget-bar");
+    bar.style.width = Math.min(100, (cost / BUDGET) * 100) + "%";
+    bar.classList.toggle("over", left < 0);
+    $("#btn-save").disabled = state.squad.length !== 15 || left < 0 || state.locked;
+  }
+
+  function renderList() {
+    const pos = $("#f-pos").value;
+    const club = $("#f-club").value;
+    const sort = $("#f-sort").value;
+    const q = $("#f-name").value.trim().toLowerCase();
+
+    let list = state.players.filter((p) => {
+      if (pos && p.position !== Number(pos)) return false;
+      if (club && p.club_id !== Number(club)) return false;
+      if (q && !p.web_name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const sorters = {
+      cost: (a, b) => b.now_cost - a.now_cost,
+      cheap: (a, b) => a.now_cost - b.now_cost || b.total_points - a.total_points,
+      points: (a, b) => b.total_points - a.total_points,
+      form: (a, b) => Number(b.form) - Number(a.form),
+    };
+    list.sort(sorters[sort]);
+    list = list.slice(0, 300);
+
+    const box = $("#plist");
+    box.innerHTML = "";
+    if (!list.length) { box.appendChild(el("div", "panel muted small", "Enginn leikmaður passar við þessa síu.")); return; }
+
+    for (const p of list) {
+      const reason = canAdd(p);
+      const row = el("button", "prow");
+      if (reason) row.disabled = true;
+      row.title = reason || "Bæta í liðið";
+
+      const who = el("div", "who");
+      who.appendChild(el("b", null, p.web_name));
+      const sub = el("small", null,
+        `${POS[p.position]} · ${p.club || "?"}${p.status !== "a" ? " · " + (p.news || "óvíst") : ""}`);
+      who.appendChild(sub);
+      row.appendChild(who);
+      row.appendChild(el("span", "pts", p.total_points + " st"));
+      row.appendChild(el("span", "cost", money(p.now_cost)));
+      row.addEventListener("click", () => addPlayer(p));
+      box.appendChild(row);
+    }
+  }
+
+  function renderCountdown() {
+    const box = $("#countdown");
+    if (!state.deadline) { box.innerHTML = ""; return; }
+    const ms = new Date(state.deadline) - new Date();
+    if (ms <= 0) {
+      box.innerHTML = "<small>Umferð</small><b>Lokað</b>";
+      return;
+    }
+    const h = Math.floor(ms / 3600000);
+    const d = Math.floor(h / 24);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const txt = d >= 1 ? `${d}d ${h % 24}k` : `${h}k ${m}m`;
+    box.className = "countdown" + (ms < 6 * 3600000 ? " urgent" : "");
+    box.innerHTML = `<small>Frestur, umferð ${state.gw ?? ""}</small><b class="mono">${txt}</b>`;
+  }
+
+  function render() {
+    renderBudget();
+    renderPitch();
+    renderList();
+    renderCountdown();
+  }
+
+  // ---------- views ----------
+  function show(view) {
+    state.view = view;
+    for (const v of ["start", "team", "round", "table"]) {
+      $("#view-" + v).classList.toggle("hidden", v !== view);
+    }
+    document.querySelectorAll("#tabs button").forEach((b) => {
+      b.setAttribute("aria-selected", String(b.dataset.view === view));
+    });
+    if (view === "round") loadRound();
+    if (view === "table") loadTable();
+  }
+
+  async function loadRound() {
+    const body = $("#round-body");
+    try {
+      const d = await api(`/api/league?id=${state.leagueId}`);
+      const last = d.gws[d.gws.length - 1];
+      $("#round-label").textContent = last ? `Umferð ${last}` : "Umferð";
+      if (!last) { body.textContent = "Engin umferð hefur verið gerð upp enn. Fyrsta uppgjörið kemur eftir fyrstu umferð."; return; }
+
+      const r = await api(`/api/league?id=${state.leagueId}&gw=${last}`);
+      body.innerHTML = "";
+      const t = el("table", "card");
+      t.innerHTML = `<thead><tr>
+        <th class="who">Stjóri</th><th>Stig í umferð</th><th>Sæti</th><th>Sætisstig</th><th>Fyrirliði</th><th>Bekkur</th>
+      </tr></thead>`;
+      const tb = el("tbody");
+      for (const row of r.rows) {
+        const tr = el("tr");
+        if (row.manager_id === d.me) tr.className = "me";
+        tr.innerHTML = `
+          <td class="who">${row.rank === 1 ? "🏆 " : ""}${escapeHtml(row.name)}</td>
+          <td class="mono" style="font-size:15px;font-weight:700">${row.fpl_points}</td>
+          <td class="mono">${row.rank}</td>
+          <td><span class="cell ${row.rank === 1 ? "win" : row.rank <= 3 ? "podium" : ""}">${row.placement_points}</span></td>
+          <td class="mono muted">${row.captain_points}</td>
+          <td class="mono muted">${row.bench_points}</td>`;
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+      body.appendChild(t);
+
+      const w = r.rows.find((x) => x.rank === 1);
+      if (w) {
+        const note = el("p", "small muted");
+        note.textContent = `${w.name} vann vikuna á ${w.fpl_points} stigum. Þau stig fylgja engum áfram — bara sætisstigin.`;
+        body.appendChild(note);
+      }
+    } catch (e) {
+      body.textContent = e.message;
+    }
+  }
+
+  async function loadTable() {
+    const body = $("#table-body");
+    try {
+      const d = await api(`/api/league?id=${state.leagueId}`);
+      state.league = d.league;
+      $("#table-eyebrow").textContent = `${d.league.name} · kóði ${d.league.code}`;
+      $("#table-note").textContent = d.league.drop_worst
+        ? `${d.league.members} stjórar. ${d.league.drop_worst} verstu umferðirnar falla út.`
+        : `${d.league.members} stjórar. Sigur í umferð gefur ${d.league.members} stig, síðasta sæti gefur 1.`;
+
+      body.innerHTML = "";
+      if (!d.gws.length) { body.textContent = "Taflan fyllist eftir fyrstu umferð."; return; }
+
+      const t = el("table", "card");
+      const head = el("tr");
+      head.appendChild(Object.assign(el("th", "who", "Stjóri"), {}));
+      head.appendChild(el("th", null, "Stig"));
+      head.appendChild(el("th", null, "Sigrar"));
+      d.gws.forEach((g) => head.appendChild(el("th", null, String(g))));
+      const thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
+
+      const tb = el("tbody");
+      for (const row of d.table) {
+        const tr = el("tr");
+        if (row.manager_id === d.me) tr.className = "me";
+        tr.appendChild(el("td", "who", `${row.position}. ${row.name}`));
+        tr.appendChild(Object.assign(el("td", "total", String(row.total))));
+        tr.appendChild(el("td", "mono", String(row.wins)));
+
+        const kept = keptRounds(row, d.league.drop_worst);
+        d.gws.forEach((g) => {
+          const cell = el("td");
+          const r = row.rounds[g];
+          if (!r) { cell.appendChild(el("span", "cell muted", "–")); }
+          else {
+            const cls = "cell " + (r.r === 1 ? "win" : r.r <= 3 ? "podium" : "") + (kept.has(g) ? "" : " dropped");
+            const s = el("span", cls.trim(), String(r.p));
+            s.title = `Umferð ${g}: ${r.s} stig, ${r.r}. sæti`;
+            cell.appendChild(s);
+          }
+          tr.appendChild(cell);
+        });
+        tb.appendChild(tr);
+      }
+      t.appendChild(tb);
+      body.appendChild(t);
+
+      const hon = $("#honours");
+      hon.innerHTML = "";
+      [...d.honours].reverse().forEach((h) => {
+        const c = el("div", "honour");
+        c.appendChild(el("div", "gw", `Umferð ${h.gw}`));
+        c.appendChild(el("div", "nm", h.name));
+        c.appendChild(el("div", "sc", `${h.score} stig`));
+        hon.appendChild(c);
+      });
+      if (!d.honours.length) hon.appendChild(el("div", "honour muted small", "Enginn hefur unnið viku enn."));
+    } catch (e) {
+      body.textContent = e.message;
+    }
+  }
+
+  function keptRounds(row, dropWorst) {
+    const entries = Object.entries(row.rounds).map(([g, r]) => ({ g: Number(g), p: r.p }));
+    if (!dropWorst || entries.length <= dropWorst) return new Set(entries.map((e) => e.g));
+    entries.sort((a, b) => b.p - a.p);
+    return new Set(entries.slice(0, entries.length - dropWorst).map((e) => e.g));
+  }
+
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- boot ----------
+  async function loadPlayers() {
+    const d = await api("/api/players");
+    state.players = d.players;
+    state.byId = new Map(d.players.map((p) => [p.id, p]));
+    state.clubs = d.clubs;
+    const sel = $("#f-club");
+    d.clubs.forEach((c) => {
+      const o = el("option", null, c.name); o.value = c.id; sel.appendChild(o);
+    });
+  }
+
+  async function loadTeam() {
+    const d = await api(`/api/team?league=${state.leagueId}`);
+    state.gw = d.gw;
+    state.deadline = d.deadline;
+    state.locked = d.locked;
+    const source = d.entry ? d.entry.picks : d.carried ? d.carried.picks : [];
+    state.squad = source.map((p) => ({ ...p }));
+    if (state.squad.length) reslot();
+    if (!d.entry && d.carried) {
+      say("#team-msg", "Þetta er liðið þitt úr síðustu umferð. Breyttu því sem þú vilt — skiptin kosta ekkert.", true);
+    }
+    if (d.locked) say("#team-msg", "Fresturinn er runninn út. Liðið þitt stendur fyrir þessa umferð.");
+    render();
+  }
+
+  async function enterLeague(id) {
+    state.leagueId = id;
+    localStorage.setItem("ug_league", String(id));
+    $("#tabs").classList.remove("hidden");
+    await loadPlayers();
+    await loadTeam();
+    show("team");
+  }
+
+  function renderLeagues(leagues) {
+    const box = $("#league-list");
+    box.innerHTML = "";
+    if (!leagues.length) {
+      box.appendChild(el("p", "muted small", "Þú ert ekki í neinni deild enn. Stofnaðu deild og sendu kóðann á hópinn."));
+      return;
+    }
+    leagues.forEach((l) => {
+      const row = el("div", "row");
+      const info = el("div");
+      info.appendChild(el("div", null, l.name));
+      const meta = el("div", "small muted");
+      meta.innerHTML = `${l.members} stjórar · kóði <span class="code">${l.code}</span>`;
+      info.appendChild(meta);
+      row.appendChild(info);
+      const b = el("button", "act", "Opna");
+      b.style.flex = "0 0 auto";
+      b.addEventListener("click", () => enterLeague(l.id));
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+  }
+
+  async function refreshSession() {
+    const d = await api("/api/session?action=me");
+    state.manager = d.manager;
+    $("#register").classList.add("hidden");
+    $("#leagues").classList.remove("hidden");
+    renderLeagues(d.leagues);
+    return d;
+  }
+
+  // ---------- events ----------
+  $("#btn-register").addEventListener("click", async () => {
+    const name = $("#mgrname").value.trim();
+    if (name.length < 2) return;
+    try {
+      const d = await api("/api/session", { method: "POST", body: JSON.stringify({ action: "register", name }) });
+      state.token = d.token;
+      localStorage.setItem("ug_token", d.token);
+      await refreshSession();
+    } catch (e) { alert(e.message); }
+  });
+
+  $("#btn-create").addEventListener("click", async () => {
+    const name = $("#newleague").value.trim();
+    try {
+      const d = await api("/api/session", { method: "POST", body: JSON.stringify({ action: "create", name }) });
+      await refreshSession();
+      enterLeague(d.league.id);
+    } catch (e) { alert(e.message); }
+  });
+
+  $("#btn-join").addEventListener("click", async () => {
+    const code = $("#joincode").value.trim().toUpperCase();
+    try {
+      const d = await api("/api/session", { method: "POST", body: JSON.stringify({ action: "join", code }) });
+      await refreshSession();
+      enterLeague(d.league.id);
+    } catch (e) { alert(e.message); }
+  });
+
+  $("#btn-save").addEventListener("click", async () => {
+    try {
+      await api("/api/team", {
+        method: "POST",
+        body: JSON.stringify({ league: state.leagueId, picks: state.squad }),
+      });
+      say("#team-msg", "Liðið er vistað. Þú mátt breyta því fram að fresti — það kostar ekkert.", true);
+    } catch (e) { say("#team-msg", e.message); }
+  });
+
+  $("#btn-clear").addEventListener("click", () => { state.squad = []; render(); say("#team-msg", ""); });
+
+  $("#btn-autofill").addEventListener("click", () => {
+    // Fills the cheapest legal squad so nobody stares at an empty pitch.
+    const pool = [...state.players].sort((a, b) => a.now_cost - b.now_cost || b.total_points - a.total_points);
+    for (const p of pool) {
+      if (state.squad.length >= 15) break;
+      if (!canAdd(p)) state.squad.push({ element: p.id, slot: 0 });
+    }
+    reslot(); render();
+    say("#team-msg", "Ódýrasta löglega liðið er komið á völlinn. Nú áttu budget til að byggja ofan á.", true);
+  });
+
+  ["f-pos", "f-club", "f-sort"].forEach((id) => $("#" + id).addEventListener("change", renderList));
+  $("#f-name").addEventListener("input", renderList);
+
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    b.addEventListener("click", () => show(b.dataset.view));
+  });
+
+  setInterval(renderCountdown, 30000);
+
+  (async () => {
+    if (!state.token) return;
+    try {
+      const d = await refreshSession();
+      const saved = state.leagueId && d.leagues.find((l) => l.id === state.leagueId);
+      if (saved) await enterLeague(saved.id);
+    } catch (e) {
+      localStorage.removeItem("ug_token");
+      state.token = null;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

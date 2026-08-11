@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/sync?secret=$SYNC_SECRET", "schedule": "0 4 * * *" },
+    { "path": "/api/settle?secret=$SYNC_SECRET", "schedule": "0 6 * * *" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "gameweek-golf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fantasy football scored like a golf order of merit — every gameweek resets.",
+  "scripts": {
+    "test": "node test/scoring.test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
